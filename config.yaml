@@ -1,0 +1,4 @@
+# 大模型:任何兼容 OpenAI 接口的服务。from_file 指向另一份带地址和密钥的 yaml(读它的 llm 一节),也可以直接在这里写 base_url / model / api_key。
+llm:
+  from_file: /var/tmp/brainary_dog/xx_percept/config/local.yaml
+  extra_body: {reasoning_effort: "off"}     # 本机 Qwen4 关掉思考才够快;别的模型不认这个参数就改成 {}
