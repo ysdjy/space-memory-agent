@@ -21,7 +21,7 @@ class World:
         cfg = C.load([], ["sim.scene=hall", "autonomy.own_will=false", "autonomy.keep_map=false", "autonomy.control=options", "chat.idle_s=0", "sim.cam_hz=10", "data_dir=/dev/shm/sma_world/data"]); cfg.setdefault("sim", {})["depth"] = "lidar"
         cfg["modules"]["perception"].setdefault("params", {}).update(expert="data/expert_hall.pt", proposer="geo")
         self.a = Agent(cfg, self.out / "xiaoxun"); self.dog = self.a.dog; self.put = dict(layout); self.a.body.call(lambda d: d.scene(set={k: list(v) for k, v in self.put.items()})); self.a.pause(1.0)
-        self.speed = 0.45; self.x0, self.y0, self.w0 = self.dog.spawn; self.rng = np.random.default_rng(0); self.path = []
+        self.speed = 0.45; self.show_dog = True; self.x0, self.y0, self.w0 = self.dog.spawn; self.rng = np.random.default_rng(0); self.path = []
         self.live = LiveRender((cams.W, cams.H), {k: list(v) for k, v in layout.items()}, AS2W.joint_names) if fixed else None
     def now(self): return float(self.a.body.state.t)
     def change(self, ch):
@@ -37,7 +37,7 @@ class World:
         st = types.SimpleNamespace(x=self.x0 + c * s.x - s_ * s.y, y=self.y0 + s_ * s.x + c * s.y, z=s.z, roll=s.roll, pitch=s.pitch, yaw=s.yaw + self.w0)
         return f.rgb, f.depth, camera_from_frame(types.SimpleNamespace(state=st, cam_pitch=f.cam_pitch, cam_xyz=f.cam_xyz, hfov=f.hfov, depth=f.depth)), float(f.stamp)
     def cam_frames(self, vids, with_dog=True):
-        v = self.dog.viz; d = {"p": list(v["p"]), "rpy": list(v["rpy"]), "q": list(v["q"])} if (with_dog and v) else {"p": [0, 0, -30], "rpy": [0, 0, 0], "q": [0.0] * len(AS2W.joint_names)}
+        v = self.dog.viz; d = {"p": list(v["p"]), "rpy": list(v["rpy"]), "q": list(v["q"])} if (with_dog and self.show_dog and v) else {"p": [0, 0, -30], "rpy": [0, 0, 0], "q": [0.0] * len(AS2W.joint_names)}
         js = [{**d, "a": {}, "mov": {k: list(p) for k, p in self.put.items()}, "cam": [cams.CAMS[c]["p"], cams.CAMS[c]["look"][i]], "fov": cams.FOV} for c, i in vids]
         return [np.clip(im.astype(np.int16) + self.rng.normal(0, 2.0, im.shape), 0, 255).astype(np.uint8) for im in self.live.shoot(js)]
     def go(self, x, y, hop=2.4, settle=False, face=None):
@@ -52,13 +52,14 @@ class World:
     def close(self):
         if self.live: self.live.close()
         sys.stdout.flush(); os._exit(0)
-def sensing(w, mobile=None, fixed=None, lock=None, log=None, dt_m=0.7, dt_f=2.0, dwell=3):
+def sensing(w, mobile=None, fixed=None, lock=None, log=None, dt_m=0.7, dt_f=2.0, dwell=3, rec=None):
     """后台一直转:每 dt_m 秒(仿真时间)处理一帧狗的画面,每 dt_f 秒处理一拍监控(每台相机当前朝向那一个视角)。返回 (停止函数, 统计)。"""
     run = [True]; st = {"m_lag": [], "f_lag": [], "m_n": 0, "f_n": 0, "f_period": []}; lock = lock or threading.Lock()
     def emit(evs, src):
         for e in evs:
-            if e["kind"] != "登记" or src == "狗": print(f"    [{e['t']:.0f}s {src}] {e['text']}", flush=True)
+            if e["kind"] != "登记" or src == "狗" or True: print(f"    [{e['t']:.0f}s {src}] {e['text']}", flush=True)
             if log is not None: log.append(e)
+            if rec is not None: rec.stream.append(dict(e))
     def loop():
         tm = tf = -1e9; tick = 0
         while run[0] and not w.a.body.dead:
@@ -67,7 +68,9 @@ def sensing(w, mobile=None, fixed=None, lock=None, log=None, dt_m=0.7, dt_f=2.0,
                 tm = t; t0 = time.time()
                 try:
                     rgb, depth, cam, ts = w.dog_frame()
-                    with lock: emit(mobile.frame(rgb, depth, cam, ts), "狗")
+                    with lock:
+                        emit(mobile.frame(rgb, depth, cam, ts), "狗")
+                        if rec: rec.dog_frame(ts, rgb, depth, cam, mobile.overlay, w.truth())
                     w.path.append((ts, *cam.center[:2])); st["m_n"] += 1; st["m_lag"].append(time.time() - t0)
                 except Exception as e: print("    (狗这一帧出错:", type(e).__name__, e, ")", flush=True)
             if fixed is not None and t - tf >= dt_f:
@@ -75,7 +78,9 @@ def sensing(w, mobile=None, fixed=None, lock=None, log=None, dt_m=0.7, dt_f=2.0,
                 try:
                     ims = w.cam_frames(vids)
                     for (c, i), im in zip(vids, ims):
-                        with lock: emit(fixed.tick(cams.vid(c, i), im, t), cams.vid(c, i))
+                        with lock:
+                            emit(fixed.tick(cams.vid(c, i), im, t), cams.vid(c, i))
+                            if rec: rec.cam_tick(t, cams.vid(c, i), im, fixed.overlay(cams.vid(c, i)), fixed.devices(t))
                     st["f_n"] += 1; st["f_lag"].append(time.time() - t0)
                 except Exception as e: print("    (监控这一拍出错:", type(e).__name__, e, ")", flush=True)
             time.sleep(0.02)

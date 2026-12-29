@@ -1,13 +1,38 @@
-# 空间记忆智能体(space_memory_agent)
+# 空间记忆智能体
 
-让一个现场的设备共同记住「每样东西是什么、在哪、现在什么状态」,并能回答人的提问。
+接上摄像头,记住现场「什么东西、在哪儿」;东西少了、多了、被挪了,自己发现并记进流水账;问它,它用大白话回答。
+固定监控相机和移动设备(机器狗等)各自能单独建立记忆,也能接进同一份记忆互相补充。大模型接口兼容 OpenAI 格式,换模型只改 `config.yaml`。
 
-- `sma/memory.py`   空间记忆本身:物品表 + 变化流水账。谁看到的都往同一份里记。
-- `sma/fixed.py`    固定相机一路:第一次看请大模型盘点并框出来,用「东西立在地面上」算位置;之后每拍只比画面哪里变了,变了才把那一小块的前后对比交给大模型判断(新增 / 消失 / 被挡住)。
-- `sma/mobile.py`   移动设备一路(机器狗等):边走边把雷达/深度圈出的块攒成整片,同一处看到几次才请大模型起名;记住的东西只核对还在不在。
-- `sma/agent.py`    智能体:问答、给移动设备派活(盲区、没把握的东西)。
-- `sma/llm.py`      大模型接口:兼容 OpenAI chat/completions 的服务都能接,改 `config.yaml` 即可换模型。
-- `sim/`            大厅仿真测试:`place_cams.py` 相机选址、`coverage.py` 盲区、`stage1_run.py` 只有相机(离线画面)、`stage2_run.py` 只有狗、`stage3_run.py` 三段连测(狗 + 实时监控画面)。
+## 目录
 
-运行(本机):`cd ~/space_memory_agent && OMP_NUM_THREADS=4 PYTHONNOUSERSITE=1 /var/tmp/brainary_dog/pk_env/bin/python -u sim/stage3_run.py`
-依赖小巡开发副本 `/var/tmp/brainary_dog/xx_percept`(仿真、圈块器)和 `~/xiaoxun_percept_video/render_hall.html`(三维渲染页)。
+- `sma/` 智能体本体
+  - `memory.py` 一份空间记忆:物品表 + 变化流水账;位置怎么说给人听;场地平面图里的固定设施不算物品
+  - `fixed.py` 固定相机一路:第一次看时请大模型盘点 → 之后每拍只比画面,变了才请大模型判断新增 / 消失 / 遮挡
+  - `mobile.py` 移动设备一路:边走边把雷达圈出的块攒成片,几个角度都看到才起名;记过的东西只核对还在不在(雷达说不清时请大模型看一眼)
+  - `agent.py` 问答、给移动设备派活(盲区、没把握的东西)
+  - `llm.py` 大模型接口;`features.py` 图像特征
+- `sim/` 大厅仿真里的测试
+  - `demo_run.py 1|2|3` 三段演示(只有相机 / 只有机器狗 / 两者共同维护),同时录下回放数据和原始传感器数据
+  - `replay.py 阶段号` 把录下的传感器数据离线再喂一遍,不用开仿真(改完代码先用它验证)
+  - `cams.py` 相机位置和预置朝向;`place_cams.py` `coverage.py` 相机选址和盲区分析;`make_map.py` 网页俯视底图
+- `web/` 在线演示:`server.py`(回放 + 现场问答,进门要口令)、`index.html`
+- `demo` 启动脚本:`./demo serve` 本机起服务;`./demo share` 再开公网隧道;`./demo stop`
+
+## 运行
+
+```bash
+cd ~/space_memory_agent
+OMP_NUM_THREADS=4 PYTHONNOUSERSITE=1 /var/tmp/brainary_dog/pk_env/bin/python -u sim/demo_run.py 3    # 跑第三段并录制(要先没有别的仿真占着)
+PYTHONNOUSERSITE=1 /var/tmp/brainary_dog/pk_env/bin/python -u sim/replay.py 3                        # 离线重放第三段
+./demo share                                                                                        # 在线演示
+```
+
+访客口令沿用小巡对外演示的那一个(运行时从 `~/xiaoxun/config/local.yaml` 读,不存进本工程)。
+
+## 已知的限制
+
+- 全部在仿真里测的;真实相机画面和真机没有测。固定相机的位置和朝向按「安装时标好」处理。
+- 移动设备这一路需要距离信息(雷达或深度相机)和设备自己的位置;只有一个普通摄像头的移动设备还不支持。
+- 几样东西从相机看过去排成一串时,单台相机分不开、位置也会偏,要靠走近的设备纠正。
+- 物品名称由大模型现场起,会和实际叫法不同;贴着墙或固定设施约 20 厘米以内的东西会被当成设施的一部分。
+- 机器狗的相机只朝前,路线要从东西旁边 2 米左右经过才看得全;被展台围死的盲区狗也看不到。

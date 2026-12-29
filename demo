@@ -1,0 +1,10 @@
+#!/bin/bash
+# 在线演示:  ./demo serve  本机起服务(http://127.0.0.1:8690,要口令)     ./demo share  再开一条公网隧道(网址每次重开会变)     ./demo stop  都停掉
+cd "$(dirname "$0")"; PY=/var/tmp/brainary_dog/pk_env/bin/python; PORT=8690; mkdir -p out/demo
+case "$1" in
+  serve) pgrep -f "web/server.py $PORT" >/dev/null || (PYTHONNOUSERSITE=1 nohup $PY -u web/server.py $PORT > out/demo/server.log 2>&1 &); sleep 4; echo "本机:http://127.0.0.1:$PORT(口令 = 小巡对外演示的访客口令)";;
+  share) "$0" serve; pgrep -f "cloudflared tunnel.*127.0.0.1:$PORT" >/dev/null || (nohup ~/.local/bin/cloudflared tunnel --no-autoupdate --url http://127.0.0.1:$PORT > out/demo/tunnel.log 2>&1 &)
+         for i in $(seq 1 30); do u=$(grep -o 'https://[a-z0-9.-]*trycloudflare\.com' out/demo/tunnel.log | grep -v '^https://api\.' | head -1); [ -n "$u" ] && break; sleep 1; done; echo "公网:${u:-(隧道还没起来,看 out/demo/tunnel.log)}";;
+  stop)  pkill -f "web/server.py $PORT"; pkill -f "cloudflared tunnel.*127.0.0.1:$PORT"; echo "已停";;
+  *) sed -n 2p "$0";;
+esac

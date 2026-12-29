@@ -2,3 +2,5 @@
 llm:
   from_file: /var/tmp/brainary_dog/xx_percept/config/local.yaml
   extra_body: {reasoning_effort: "off"}     # 本机 Qwen4 关掉思考才够快;别的模型不认这个参数就改成 {}
+web:
+  password_from: [~/xiaoxun/config/local.yaml, /var/tmp/brainary_dog/xx_percept/config/local.yaml]

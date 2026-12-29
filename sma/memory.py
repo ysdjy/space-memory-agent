@@ -22,7 +22,7 @@ class Entity:
         return d
 class SpatialMemory:
     def __init__(self, site):
-        self.site = site; self.E = {}; self.events = []; self.n = 0
+        self.site = site; self.E = {}; self.events = []; self.n = 0; self.distinct = set(); self.plan = None                      # plan = (场地平面图里固定设施占的格子, x0, y0, 格子边长):墙、展台、固定展品
     # ---- 位置怎么说给人听 ----
     def where(self, xyz):
         x, y = float(xyz[0]), float(xyz[1])
@@ -66,16 +66,35 @@ class SpatialMemory:
         es = self.present()
         for i, a in enumerate(es):
             for b in es[i + 1:]:
+                if any(s in a.sources and s in b.sources for s in self.distinct): continue           # 同一台移动设备近处把它们看成了分开的两样:不并
                 if a.state == b.state == "在位" and np.linalg.norm(a.xyz[:2] - b.xyz[:2]) < dist and name_sim(a.name, b.name) >= sim:
                     keep, drop = (a, b) if sum(a.sources.values()) >= sum(b.sources.values()) else (b, a)
                     for n, c in drop.names.items(): keep.names[n] = keep.names.get(n, 0) + c
                     for k, c in drop.sources.items(): keep.sources[k] = keep.sources.get(k, 0) + c
-                    keep.sure.update({k: max(v, keep.sure.get(k, 0)) for k, v in drop.sure.items()}); keep.name = max(keep.names, key=keep.names.get); drop.state = "已合并"; drop.into = keep.id
+                    keep.sure.update({k: max(v, keep.sure.get(k, 0)) for k, v in drop.sure.items()}); keep.name = max(keep.names, key=keep.names.get); drop.state = "已合并"; drop.into = keep.id; keep.feats.update({k: v for k, v in drop.feats.items() if k not in keep.feats})
+                    if getattr(drop, "thumb_px", 0) > getattr(keep, "thumb_px", 0): keep.thumb, keep.thumb_px = drop.thumb, drop.thumb_px
+    def is_fixed(self, xyz, r=0.25, thr=0.15):
+        """这个位置是不是落在平面图里的固定设施上(墙、展台、固定展品)。是的话它不算现场可挪动的物品,不记。"""
+        if self.plan is None: return False
+        g, x0, y0, c = self.plan; i0, i1 = int((xyz[1] - r - y0) / c), int((xyz[1] + r - y0) / c) + 1; j0, j1 = int((xyz[0] - r - x0) / c), int((xyz[0] + r - x0) / c) + 1
+        if i0 < 0 or j0 < 0 or i1 > g.shape[0] or j1 > g.shape[1]: return True
+        return float(g[i0:i1, j0:j1].mean()) >= thr
+    def get(self, eid):
+        e = self.E[eid]
+        while e.state == "已合并" and getattr(e, "into", None) in self.E: e = self.E[e.into]
+        return e
     def gone(self, e, t, source, why=""):
         if e.state != "不见了": e.state = "不见了"; e.gone_t = t; return self.event(t, "不见了", e, source, f"{e.name}不见了(原来在{'·'.join(self.where(e.xyz))})" + why)
     def moved(self, e, xyz, t, source):
         a = self.where(e.xyz); old = e.xyz.copy(); e.xyz = np.array(xyz, float); e.w = 4.0; e.state = "在位"; e.last = t; b = self.where(e.xyz)
         return self.event(t, "挪动了", e, source, f"{e.name}被挪动了:从{'·'.join(a)}到{'·'.join(b)}(约 {np.linalg.norm(old[:2] - e.xyz[:2]):.1f} 米)", frm=[round(float(v), 2) for v in old], to=[round(float(v), 2) for v in e.xyz])
+    def merge_move(self, e, n, t, source):
+        """e 从原处不见了,n 是差不多同时在别处新出现的同一样东西:合成一条「挪动」,n 并进 e。"""
+        ev = self.moved(e, n.xyz, t, source); n.state = "已合并"; n.into = e.id; self.events[:] = [x for x in self.events if not (x["id"] == n.id and x["kind"] == "新增")]
+        for k, c in n.sources.items(): e.sources[k] = e.sources.get(k, 0) + c
+        e.size = list(n.size); e.feats.update(n.feats)
+        if hasattr(n, "thumb"): e.thumb, e.thumb_px = n.thumb, getattr(n, "thumb_px", 0)
+        return ev
     def present(self): return [e for e in self.E.values() if e.state == "在位"]
     def table(self): return [e.dict(self) for e in self.E.values() if e.state != "已合并"]
     def save(self, path): json.dump({"site": self.site, "entities": self.table(), "events": self.events}, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
