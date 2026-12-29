@@ -42,7 +42,7 @@ class SpatialMemory:
         live = [e for e in self.E.values() if e.state != "已合并"]; pairs = []
         for i, d in enumerate(dets):
             for e in live:
-                dist = float(np.linalg.norm(np.array(d["xyz"][:2]) - e.xyz[:2])); g = max(gate, 2.5 * d.get("sigma", 0.3))
+                dist = float(np.linalg.norm(np.array(d["xyz"][:2]) - e.xyz[:2])); g = max(gate, 2.5 * d.get("sigma", 0.3)) if gate >= 0.3 else gate
                 if dist < g: pairs.append((dist / g - 0.6 * name_sim(d["name"], e.name) - 0.3 * max((cos(d.get("feat"), f) for f in e.feats.values()), default=0), i, e.id))
         used_d, used_e, out = set(), set(), [None] * len(dets)
         for _, i, eid in sorted(pairs, key=lambda p: p[0]):
@@ -61,12 +61,12 @@ class SpatialMemory:
         if d.get("feat") is not None: e.feats[source] = d["feat"]
         # 可信度:单个来源最高的把握 + 多个来源互相印证
         e.conf = min(1.0, max(e.sure.values()) * (0.75 + 0.25 * min(len(e.sources), 2) / 2 + 0.1 * (len(e.sources) > 2)))
-    def dedupe(self, t, dist=0.6):
+    def dedupe(self, t, dist=0.6, sim=0.5):
         """不同相机把同一样东西记成了两条(名字相近、位置几乎重合):并成一条。"""
         es = self.present()
         for i, a in enumerate(es):
             for b in es[i + 1:]:
-                if a.state == b.state == "在位" and np.linalg.norm(a.xyz[:2] - b.xyz[:2]) < dist and name_sim(a.name, b.name) >= 0.5:
+                if a.state == b.state == "在位" and np.linalg.norm(a.xyz[:2] - b.xyz[:2]) < dist and name_sim(a.name, b.name) >= sim:
                     keep, drop = (a, b) if sum(a.sources.values()) >= sum(b.sources.values()) else (b, a)
                     for n, c in drop.names.items(): keep.names[n] = keep.names.get(n, 0) + c
                     for k, c in drop.sources.items(): keep.sources[k] = keep.sources.get(k, 0) + c

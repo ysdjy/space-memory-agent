@@ -10,3 +10,9 @@ class SpaceAgent:
     def ask(self, q, t=0.0):
         tb = [{k: e[k] for k in ("id", "name", "also", "area", "where", "xyz", "state", "conf", "seen_by")} for e in self.mem.table()]
         return self.llm.ask(P_ASK.format(mem=json.dumps(tb, ensure_ascii=False), ev=json.dumps([{k: e[k] for k in ("t", "kind", "name", "text")} for e in self.mem.events if e["kind"] != "登记"][-30:], ensure_ascii=False), t=round(t)), q, max_tokens=300, tag="问答")
+    def tasks(self, blind, t, conf=0.75, mobile="狗"):
+        """给移动设备派活:相机看不到的成片盲区要去看;相机看到了但没把握的东西要走近核实;相机报「不见了」的东西去盲区找一找。"""
+        out = [{"kind": "盲区", "xy": b["xy"], "why": f"固定相机看不到的一片,约 {b['area']:.0f} 平方米"} for b in blind]
+        for e in self.mem.present():
+            if e.conf < conf and mobile not in e.sources: out.append({"kind": "核实", "id": e.id, "name": e.name, "xy": [float(e.xyz[0]), float(e.xyz[1])], "why": f"「{e.name}」可信度只有 {e.conf:.2f}(" + ("只有一台相机看到" if len(e.sources) < 2 else "离相机远、画面里小") + ")"})
+        return out

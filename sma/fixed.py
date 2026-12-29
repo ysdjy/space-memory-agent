@@ -69,8 +69,11 @@ class FixedWatcher:
         import time; t0 = time.time(); v = self.views[vid]; v.n_tick += 1
         if v.ref is None: return self.inventory(vid, rgb, t)
         g = self._gray(rgb); m = (np.abs(g - v.refg) > 20).astype(np.uint8); m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)); m = cv2.dilate(m, np.ones((9, 9), np.uint8))
-        dev = [v.cam.project(p)[0][0] for p in self.devices(t)]                                   # 自己人(机器狗等)在画面里的位置:它们造成的变化不算
-        near_dev = lambda b: any(b[0] - 60 <= u <= b[2] + 60 and b[1] - 90 <= w_ <= b[3] + 60 for u, w_ in dev)
+        dev = []                                                                                    # 自己人(机器狗等)在画面里的位置:它们造成的变化不算
+        for p in self.devices(t):
+            uv, z = v.cam.project(p)
+            if z[0] > 0.3: dev.append((uv[0][0], uv[0][1], 1.1 * v.cam.f / z[0]))
+        near_dev = lambda b: any(b[0] - r <= u <= b[2] + r and b[1] - 1.3 * r <= w_ <= b[3] + r for u, w_, r in dev)
         n, _, st, _ = cv2.connectedComponentsWithStats(m, 8); regs = [[int(x), int(y), int(x + w), int(y + h)] for x, y, w, h, a in st[1:] if a >= 150 and w >= 8 and h >= 8]
         regs = [b for b in regs if not near_dev(b)]; changed = []
         for eid, r in v.ents.items():
