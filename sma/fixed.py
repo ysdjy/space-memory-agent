@@ -12,7 +12,8 @@ P_FIND = ("这是一张监控画面。找出画面里放在地面上的、可以
 P_DIFF = ("下面这张拼图每一行是监控画面里同一块地方:左边是「之前」,右边是「现在」,行首有编号,两边在同一位置画了红框。只看红框里面,逐行判断。"
           "输出 JSON 数组,每项 {\"n\": 编号, \"change\": \"新增\" | \"消失\" | \"遮挡\" | \"没变\", \"name\": 红框里新增或消失的那样东西的简短中文名称(可带颜色), \"sure\": 0~1}。"
           "「新增」= 红框里现在多了一样放在地上的东西;「消失」= 红框里之前的那样东西现在没了(露出了地面或背景);「遮挡」= 有人或机器临时挡在红框前面;「没变」= 红框里的东西还在原处(旁边别的东西变了不算)。只输出 JSON。{hint}")
-P_SAME = "左右两张小图各拍了一样东西。它们是不是同一样东西(同一个物体被挪到了别处,拍摄角度和远近可以不同)?只输出 JSON:{\"same\": true 或 false}"
+P_SAME = ("一样东西刚从原处不见了(左图,当时记作「{a}」),差不多同时别处新出现了一样东西(右图,记作「{b}」),两者大小相近。两张图的拍摄角度、远近、清晰度可以很不一样,名称也可能叫法不同。"
+          "右图有没有可能就是左图那样东西被挪了位置?只有明显是两种不同的东西(颜色或形状明显不同)才答 false。只输出 JSON:{\"same\": true 或 false}")
 def iou(a, b):
     x1, y1, x2, y2 = max(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), min(a[3], b[3]); i = max(0, x2 - x1) * max(0, y2 - y1); return i / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - i + 1e-9)
 def inside(a, b):
@@ -120,7 +121,8 @@ class FixedWatcher:
             e, new = self.mem.observe([d], v.cam_id, t)[0]; v.ents[e.id] = {"box": d["box"], "feat": d["feat"], "strike": 0}; self._thumb(e, rgb, d)
             if new: evs.append(self.mem.event(t, "新增", e, v.id, f"新出现{e.name},在{'·'.join(self.mem.where(e.xyz))}"))
         for e in lost:
-            new = [n for n in self.mem.E.values() if n.state == "在位" and n is not e and t - n.first < 600 and any(ev["kind"] == "新增" and ev["id"] == n.id for ev in self.mem.events) and name_sim(n.name, e.name) >= 0.45 and self._same(e.thumb, n.thumb)]
+            new = [n for n in self.mem.E.values() if n.state == "在位" and n is not e and t - n.first < 600 and any(ev["kind"] == "新增" and ev["id"] == n.id for ev in self.mem.events) and self._alike(n.size, e.size)]
+            new = [n for n in sorted(new, key=lambda n: -name_sim(n.name, e.name))[:3] if self._same(e.thumb, n.thumb, e.name, n.name)]              # 名字可能叫得不一样(纸箱 / 棕色包裹):请大模型看两张小图定
             if new:                                                                                   # 别的相机先看到它出现在新地方了:合成一条「挪动」
                 n = new[0]; evs.append(self.mem.moved(e, n.xyz, t, v.id)); n.state = "已合并"; self.mem.events[:] = [x for x in self.mem.events if not (x["id"] == n.id and x["kind"] == "新增")]; self._forget_boxes(e); e.thumb, e.thumb_px = n.thumb, n.thumb_px
                 for w in self.views.values():
@@ -135,12 +137,15 @@ class FixedWatcher:
         """东西挪走了:各个视角里它原来的框作废。"""
         for w in self.views.values(): w.ents.pop(e.id, None)
     def _match_lost(self, d, lost, v):
-        best, bs = None, 0.0
+        bs = 0.0; cand = []
         for e in lost:
             s = max(name_sim(d["name"], n) for n in e.names); f = cos(d["feat"], v.ents.get(e.id, {}).get("feat")) if e.id in v.ents else cos(d["feat"], e.feats.get(v.cam_id)); sc = max(s, f if f > 0.7 else 0)
-            if sc >= 0.45 and sc > bs and self._same(e.thumb, cv2.resize(d["_crop"], (200, 200))): best, bs = e, sc
-        return best
-    def _same(self, a, b):
+            if sc >= bs and self._alike(d["size"], e.size) and hasattr(e, "thumb"): cand.append((sc, e))
+        for sc, e in sorted(cand, key=lambda x: -x[0])[:3]:
+            if self._same(e.thumb, cv2.resize(d["_crop"], (200, 200)), e.name, d["name"]): return e
+        return None
+    def _alike(self, a, b): return 0.4 < (a[0] + 0.05) / (b[0] + 0.05) < 2.5 and 0.4 < (a[1] + 0.05) / (b[1] + 0.05) < 2.5
+    def _same(self, a, b, na="", nb=""):
         """请大模型看两张小图:是不是同一样东西。"""
-        r = self.llm.ask_json("只输出 JSON。", P_SAME, [np.hstack([a, np.full((200, 16, 3), 255, np.uint8), b])], max_tokens=40, width=420, tag="是否同一样") or {}; self.stats["llm_n"] += 1
+        r = self.llm.ask_json("只输出 JSON。", P_SAME.replace("{a}", na).replace("{b}", nb), [np.hstack([a, np.full((200, 16, 3), 255, np.uint8), b])], max_tokens=40, width=420, tag="是否同一样") or {}; self.stats["llm_n"] += 1
         return bool(r.get("same")) if isinstance(r, dict) else False
