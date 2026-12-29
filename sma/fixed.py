@@ -20,7 +20,7 @@ def inside(a, b):
     x1, y1, x2, y2 = max(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), min(a[3], b[3]); return max(0, x2 - x1) * max(0, y2 - y1) / ((a[2] - a[0]) * (a[3] - a[1]) + 1e-9)
 class View:
     def __init__(self, vid, cam_id, cam):
-        self.id, self.cam_id, self.cam = vid, cam_id, cam; self.ref = None; self.refg = None; self.ents = {}; self.pend = []; self.n_tick = 0
+        self.id, self.cam_id, self.cam = vid, cam_id, cam; self.ref = None; self.refg = None; self.ents = {}; self.rev = {}; self.pend = []; self.n_tick = 0
 class FixedWatcher:
     def __init__(self, mem, llm, feats, devices=None, max_range=14.0):
         self.mem, self.llm, self.feats, self.devices, self.max_range = mem, llm, feats, devices or (lambda t: []), max_range; self.views = {}; self.stats = {"tick_ms": [], "llm_s": [], "llm_n": 0}; v = mem.site.get("vocab"); self.vocab = ("现场常见的物品有:" + "、".join(v) + "。是其中某一样就用这个叫法(前面可以加颜色),都不是就按你看到的起名。") if v else ""
@@ -57,7 +57,35 @@ class FixedWatcher:
         return {"name": name, "feat": f, "sure": s, "box": [int(b) for b in box], "_crop": crop(rgb, box, 0.25), **loc}
     # ---- 第一次看这个视角:让大模型盘点 ----
     def inventory(self, vid, rgb, t):
-        v = self.views[vid]; r = self.llm.ask_json("你是监控画面分析员。只输出 JSON。", P_FIND.replace("{vocab}", self.vocab), [rgb], max_tokens=1200, tag=f"盘点 {vid}") or []; H, W = rgb.shape[:2]; dets = []
+        v = self.views[vid]; dets = self._parse(v, rgb, self.look(vid, rgb), t)
+        out = self.mem.observe(dets, v.cam_id, t); evs = []
+        for d, (e, new) in zip(dets, out):
+            v.ents[e.id] = {"box": d["box"], "feat": d["feat"], "strike": 0}; v.rev[e.id] = e.rev; self._thumb(e, rgb, d)
+            if new: evs.append(self.mem.event(t, "登记", e, v.id, f"{v.id} 看到{e.name},在{'·'.join(self.mem.where(e.xyz))}"))
+        self.mem.dedupe(t)
+        for w in self.views.values():                               # 被并掉的那条,它在各视角里的框转给留下的那条
+            for eid in [k for k in w.ents if self.mem.E[k].state == "已合并" and getattr(self.mem.E[k], "into", None)]: w.ents.setdefault(self.mem.E[eid].into, w.ents.pop(eid))
+        v.ref = rgb.copy(); v.refg = self._gray(rgb); return evs
+    def look(self, vid, rgb, tag="盘点"): return self.llm.ask_json("你是监控画面分析员。只输出 JSON。", P_FIND.replace("{vocab}", self.vocab), [rgb], max_tokens=1200, tag=f"{tag} {vid}") or []
+    def stale(self, vid, t):
+        """别的设备走近后纠正了某样东西的名字或位置:这个视角里它的框可能标错了对象,要重新对号。(画面里有自己人时先不做。)"""
+        v = self.views[vid]; return v.ref is not None and not self._dev(v, t) and any(self.mem.E[k].rev != v.rev.get(k, 0) for k in v.ents if self.mem.E[k].state == "在位")
+    def reassign(self, vid, rgb, r, t):
+        """重新盘点这个视角(r 是大模型刚看的结果),把框重新对到记忆里的东西上:名字像、位置近的优先。不新建、不改位置。"""
+        v = self.views[vid]; dets = self._parse(v, rgb, r, t); live = self.mem.present(); pairs = []; new = {}
+        for i, d in enumerate(dets):
+            for e in live:
+                dist = float(np.linalg.norm(np.array(d["xyz"][:2]) - e.xyz[:2])); g = max(1.2, 2.5 * d["sigma"])
+                if dist < g: pairs.append((dist / g - 0.6 * max(name_sim(d["name"], n) for n in e.names), i, e.id))
+        ud = set()
+        for _, i, eid in sorted(pairs):
+            if i in ud or eid in new: continue
+            ud.add(i); new[eid] = {"box": dets[i]["box"], "feat": dets[i]["feat"], "strike": 0}
+        for k, r_ in v.ents.items():                                # 这次没对上的:原来的框没被判给别人就留着
+            if k not in new and not any(iou(r_["box"], q["box"]) > 0.4 or inside(q["box"], r_["box"]) > 0.7 for q in new.values()): new[k] = r_
+        v.ents = new; v.rev = {k: self.mem.E[k].rev for k in new}; v.ref = rgb.copy(); v.refg = self._gray(rgb); v.pend = []
+    def _parse(self, v, rgb, r, t):
+        H, W = rgb.shape[:2]; dets = []
         for o in r:
             try: b = [float(x) for x in o["box"]]; box = [b[0] * W / 1000, b[1] * H / 1000, b[2] * W / 1000, b[3] * H / 1000]
             except Exception: continue
@@ -66,15 +94,7 @@ class FixedWatcher:
         dets.sort(key=lambda d: -(d["box"][2] - d["box"][0]) * (d["box"][3] - d["box"][1])); keep = []
         for d in dets:                                          # 同一帧里重复框、或把一样东西的局部又报了一遍(如「灭火器」和「灭火器底座」):只留大的
             if not any(iou(d["box"], q["box"]) > 0.6 or (inside(d["box"], q["box"]) > 0.8 and name_sim(d["name"], q["name"]) >= 0.5) for q in keep): keep.append(d)
-        dv = self._dev(v, t); dets = [d for d in keep if not any(inside(d["box"], q) > 0.5 for q in dv) and not self.mem.is_fixed(d["xyz"])]                  # 画面里的自己人(机器狗)不算现场物品
-        out = self.mem.observe(dets, v.cam_id, t); evs = []
-        for d, (e, new) in zip(dets, out):
-            v.ents[e.id] = {"box": d["box"], "feat": d["feat"], "strike": 0}; self._thumb(e, rgb, d)
-            if new: evs.append(self.mem.event(t, "登记", e, v.id, f"{v.id} 看到{e.name},在{'·'.join(self.mem.where(e.xyz))}"))
-        self.mem.dedupe(t)
-        for w in self.views.values():                               # 被并掉的那条,它在各视角里的框转给留下的那条
-            for eid in [k for k in w.ents if self.mem.E[k].state == "已合并" and getattr(self.mem.E[k], "into", None)]: w.ents.setdefault(self.mem.E[eid].into, w.ents.pop(eid))
-        v.ref = rgb.copy(); v.refg = self._gray(rgb); return evs
+        dv = self._dev(v, t); return [d for d in keep if not any(inside(d["box"], q) > 0.5 for q in dv) and not self.mem.is_fixed(d["xyz"])]                  # 画面里的自己人(机器狗)、平面图里的固定设施不算现场物品
     def _thumb(self, e, rgb, d):
         if d["px"] >= getattr(e, "thumb_px", 0): e.thumb = cv2.resize(crop(rgb, d["box"], 0.25), (200, 200)); e.thumb_px = d["px"]
     # ---- 之后的每一拍 ----

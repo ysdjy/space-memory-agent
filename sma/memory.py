@@ -14,7 +14,7 @@ def cos(a, b):
 class Entity:
     def __init__(s, eid, name, xyz, size, t, source):
         s.id, s.name, s.names = eid, name, {name: 1}; s.xyz = np.array(xyz, float); s.size = list(size); s.w = 0.0
-        s.state = "在位"; s.first = s.last = t; s.sources = {}; s.feats = {}; s.conf = 0.0; s.note = ""; s.kind = "物品"; s.sure = {}
+        s.state = "在位"; s.rev = 0; s.first = s.last = t; s.sources = {}; s.feats = {}; s.conf = 0.0; s.note = ""; s.kind = "物品"; s.sure = {}
     def dict(s, mem=None):
         d = {"id": s.id, "name": s.name, "also": [n for n in s.names if n != s.name][:3], "xyz": [round(float(v), 2) for v in s.xyz], "size": [round(float(v), 2) for v in s.size], "state": s.state, "conf": round(s.conf, 2),
              "seen_by": sorted(s.sources), "n_obs": int(sum(s.sources.values())), "first": round(s.first, 1), "last": round(s.last, 1)}
@@ -54,7 +54,8 @@ class SpatialMemory:
         return out
     def _update(self, e, d, source, t, first=False):
         w = 1.0 / max(d.get("sigma", 0.3), 0.05) ** 2
-        if e.state == "在位" or first:
+        if d.get("close"): e.close = True
+        if (e.state == "在位" or first) and (d.get("close") or not getattr(e, "close", False)):          # 有设备走近看过的东西,位置不再被远处相机的估计带偏
             e.xyz = (e.xyz * e.w + np.array(d["xyz"], float) * w) / (e.w + w); e.size = [(a * e.w + b * w) / (e.w + w) for a, b in zip(e.size, d["size"])]; e.w = min(e.w + w, 400.0)
         e.names[d["name"]] = e.names.get(d["name"], 0) + d.get("sure", 0.7) * (3.0 if source.startswith("狗") or d.get("close") else 1.0); e.name = max(e.names, key=e.names.get)
         e.sources[source] = e.sources.get(source, 0) + 1; e.last = t; e.sure[source] = max(e.sure.get(source, 0), d.get("sure", 0.7))

@@ -78,7 +78,9 @@ def sensing(w, mobile=None, fixed=None, lock=None, log=None, dt_m=0.7, dt_f=2.0,
                 try:
                     ims = w.cam_frames(vids)
                     for (c, i), im in zip(vids, ims):
+                        look = fixed.look(cams.vid(c, i), im, "重新对号") if fixed.stale(cams.vid(c, i), t) else None      # 大模型看图放在锁外面,不耽误机器狗那一路
                         with lock:
+                            if look is not None: fixed.reassign(cams.vid(c, i), im, look, t); print(f"    [{t:.0f}s {cams.vid(c, i)}] 机器狗纠正过这里的东西,相机重新对号", flush=True)
                             emit(fixed.tick(cams.vid(c, i), im, t), cams.vid(c, i))
                             if rec: rec.cam_tick(t, cams.vid(c, i), im, fixed.overlay(cams.vid(c, i)), fixed.devices(t))
                     st["f_n"] += 1; st["f_lag"].append(time.time() - t0)

@@ -13,7 +13,7 @@ from sma.features import Features
 from sma.agent import SpaceAgent
 from sma.mobile import MobileWatcher
 from sma.fixed import FixedWatcher
-ap = argparse.ArgumentParser(); ap.add_argument("stage", type=int); ap.add_argument("--dbg"); ap.add_argument("--until", type=float, default=1e9); a = ap.parse_args()
+ap = argparse.ArgumentParser(); ap.add_argument("stage"); ap.add_argument("--dbg"); ap.add_argument("--until", type=float, default=1e9); a = ap.parse_args()
 T = Path(f"/dev/shm/sma_tape/s{a.stage}"); idx = pickle.load(open(T / "idx.pkl", "rb")); llm = LLM(); ag = SpaceAgent(SITE, llm); F = Features(); dev = [None]
 ag.mem.plan = (np.load(X / "assets/hall/occ.npy"), -12.2, -0.6, 0.05)
 fw = FixedWatcher(ag.mem, llm, F, devices=lambda t: dev[0] or []); mw = MobileWatcher(ag.mem, llm, F)
@@ -22,6 +22,7 @@ if a.dbg: mw.dbg = [tuple(float(v) for v in q.split(",")) for q in a.dbg.split("
 for r in idx:
     if r.get("t", 0) > a.until: break
     if r["k"] == "mark": print(f"\n>>> [{r['t']:.0f}s {r['kind']}] {r['text'][:60]}", flush=True); continue
+    if r["k"] == "cam" and (dev.__setitem__(0, r.get("dev")) or fw.stale(r["vid"], r["t"])): im_ = cv2.imread(str(T / "c" / f"{r['n']}.jpg"))[..., ::-1]; fw.reassign(r["vid"], im_, fw.look(r["vid"], im_, "重新对号"), r["t"]); print(f"    [{r['t']:.0f}s {r['vid']}] 重新对号", flush=True)
     if r["k"] == "cam": dev[0] = r.get("dev"); evs = fw.tick(r["vid"], cv2.imread(str(T / "c" / f"{r['n']}.jpg"))[..., ::-1], r["t"]); src = r["vid"]
     else:
         z = np.load(T / "d" / f"{r['n']}.npz"); depth = z["depth"].astype(np.float32); rgb = cv2.imread(str(T / "d" / f"{r['n']}.jpg"))[..., ::-1]

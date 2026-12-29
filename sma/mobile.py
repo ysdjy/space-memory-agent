@@ -93,7 +93,9 @@ class MobileWatcher:
         for q in sorted([q for q in self.tracks if q is not tr and q["eid"] and self.mem.E[q["eid"]].state == "在位" and d["name"] == self.mem.E[q["eid"]].name and gap(q["box3"], tr["box3"]) < 0.8], key=lambda q: gap(q["box3"], tr["box3"]))[:1]:
             e = self.mem.E[q["eid"]]; tr["eid"] = e.id; self._union(e, t); return evs                     # 紧挨着、名字又一模一样的两片:同一样东西的两部分(镂空的推车、架子)
         hit = None
-        if near: hit = (near[0][1], False); self.mem._update(near[0][1], d, self.source, t)
+        if near:
+            e0 = near[0][1]; n0, p0 = e0.name, e0.xyz.copy(); hit = (e0, False); self.mem._update(e0, d, self.source, t)
+            if name_sim(n0, e0.name) < 0.6 or float(np.hypot(p0[0] - d["xyz"][0], p0[1] - d["xyz"][1])) > 0.3: e0.rev += 1          # 名字或位置被纠正了:看得到它的相机要重新对一下号
         if hit is not None:                                                                             # 记忆里这个位置已经有东西(别的设备记的):近处看过了,名字和把握更新
             e = hit[0]; old = getattr(e, "_name0", e.name) if False else None; tr["eid"] = e.id; e.thumb, e.thumb_px = thumb, 10 ** 6
             evs.append(self.mem.event(t, "核实", e, self.source, f"{self.source}走近看过:{e.name},在{'·'.join(self.mem.where(e.xyz))},可信度 {e.conf:.2f}")); return evs
@@ -112,7 +114,7 @@ class MobileWatcher:
     def _union(self, e, t):
         """一样东西的位置和大小 = 认成它的那几片合起来的外接框(通常只有一片)。"""
         bs = np.array([q["box3"] for q in self.tracks if q["eid"] == e.id]); x0, y0, x1, y1, h = bs[:, 0].min(), bs[:, 1].min(), bs[:, 2].max(), bs[:, 3].max(), bs[:, 4].max()
-        e.w = 0.0; self.mem._update(e, {"name": e.name, "xyz": [float((x0 + x1) / 2), float((y0 + y1) / 2), float(h / 2)], "size": [float(max(x1 - x0, y1 - y0)), float(h)], "sigma": 0.2, "sure": e.sure.get(self.source, 0.7)}, self.source, t)
+        e.w = 0.0; self.mem._update(e, {"name": e.name, "xyz": [float((x0 + x1) / 2), float((y0 + y1) / 2), float(h / 2)], "size": [float(max(x1 - x0, y1 - y0)), float(h)], "sigma": 0.2, "sure": e.sure.get(self.source, 0.7), "close": True}, self.source, t)
     def _points(self, depth, cam, step=3):
         """这一帧每个像素(隔几个取一个)对应的场地坐标点。"""
         H, W = depth.shape; vs, us = np.mgrid[0:H:step, 0:W:step]; z = depth[::step, ::step]; ok = np.isfinite(z) & (z > 0.3) & (z < 7.0); u, v, z = us[ok], vs[ok], z[ok]; K = cam.K
@@ -140,7 +142,7 @@ class MobileWatcher:
             gone = False
             if through >= 30 and through >= 0.7 * max(1, int(hit.sum())):
                 self.miss[e.id] = self.miss.get(e.id, 0) + 1; gone = self.miss[e.id] >= 2
-            elif occ == 0 and inview and 1.2 < d < 4.0 and rgb is not None:
+            elif occ == 0 and inview and d > 1.2 and rgb is not None:
                 self.susp[e.id] = self.susp.get(e.id, 0) + 1
                 if self.susp[e.id] >= 2 and t - self.asked.get(e.id, -1e9) > 20.0:
                     self.asked[e.id] = t; self.susp[e.id] = 0; b = [int(v) for v in box]; pad = 12; im = rgb.copy(); cv2.rectangle(im, (b[0] - pad, b[1] - pad), (b[2] + pad, b[3] + pad), (255, 0, 0), 3); im = cv2.resize(im, (640, 480))
