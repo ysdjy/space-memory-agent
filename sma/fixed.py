@@ -42,7 +42,8 @@ class FixedWatcher:
         out = []
         for p in self.devices(t):
             uv, z = v.cam.project(np.array([[p[0] + a, p[1] + b, c] for a in (-0.8, 0.8) for b in (-0.8, 0.8) for c in (0.0, 0.9)]))
-            if z.min() > 0.3: out.append([int(uv[:, 0].min()) - 12, int(uv[:, 1].min()) - 12, int(uv[:, 0].max()) + 12, int(uv[:, 1].max()) + 12])
+            b = [int(uv[:, 0].min()) - 12, int(uv[:, 1].min()) - 12, int(uv[:, 0].max()) + 12, int(uv[:, 1].max()) + 12]
+            if z.min() > 0.3 and b[2] > 0 and b[0] < v.cam.w and b[3] > 0 and b[1] < v.cam.h: out.append(b)          # 只算真的出现在这个画面里的
         return out
     def _keep_ref(self, v, ref, refg, boxes):
         for b in boxes:
@@ -69,7 +70,7 @@ class FixedWatcher:
     def look(self, vid, rgb, tag="盘点"): return self.llm.ask_json("你是监控画面分析员。只输出 JSON。", P_FIND.replace("{vocab}", self.vocab), [rgb], max_tokens=1200, tag=f"{tag} {vid}") or []
     def stale(self, vid, t):
         """别的设备走近后纠正了某样东西的名字或位置:这个视角里它的框可能标错了对象,要重新对号。(画面里有自己人时先不做。)"""
-        v = self.views[vid]; return v.ref is not None and not self._dev(v, t) and any(self.mem.E[k].rev != v.rev.get(k, 0) for k in v.ents if self.mem.E[k].state == "在位")
+        v = self.views[vid]; return v.ref is not None and any(self.mem.E[k].rev != v.rev.get(k, 0) for k in v.ents if self.mem.E[k].state == "在位")
     def reassign(self, vid, rgb, r, t):
         """重新盘点这个视角(r 是大模型刚看的结果),把框重新对到记忆里的东西上:名字像、位置近的优先。不新建、不改位置。"""
         v = self.views[vid]; dets = self._parse(v, rgb, r, t); live = self.mem.present(); pairs = []; new = {}
@@ -83,7 +84,7 @@ class FixedWatcher:
             ud.add(i); new[eid] = {"box": dets[i]["box"], "feat": dets[i]["feat"], "strike": 0}
         for k, r_ in v.ents.items():                                # 这次没对上的:原来的框没被判给别人就留着
             if k not in new and not any(iou(r_["box"], q["box"]) > 0.4 or inside(q["box"], r_["box"]) > 0.7 for q in new.values()): new[k] = r_
-        v.ents = new; v.rev = {k: self.mem.E[k].rev for k in new}; v.ref = rgb.copy(); v.refg = self._gray(rgb); v.pend = []
+        v.ents = new; v.rev = {k: self.mem.E[k].rev for k in new}; v.ref, v.refg = self._keep_ref(v, rgb.copy(), self._gray(rgb), self._dev(v, t)); v.pend = []          # 自己人所在的那块画面不更新
     def _parse(self, v, rgb, r, t):
         H, W = rgb.shape[:2]; dets = []
         for o in r:

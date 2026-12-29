@@ -17,7 +17,7 @@ class MobileWatcher:
     def __init__(self, mem, llm, feats, source="狗", established=False, dmax=5.5):
         from perception_kit.proposals import GeoProposals
         self.mem, self.llm, self.feats, self.source, self.established = mem, llm, feats, source, established
-        self.prop = GeoProposals(flat=False, zmin=0.03, gap0=0.045, band=0.03, dmax=dmax); self.tracks = []; self.miss = {}; self.G = {}; self.nf = 0; self.CELL = 0.1; self.floor = {}; self.overlay = []; mem.distinct.add(source); self.susp = {}; self.asked = {}; v = mem.site.get("vocab"); self.vocab = ("现场常见的物品有:" + "、".join(v) + "。是其中某一样就用这个叫法(前面可以加颜色),都不是就按你看到的起名。") if v else ""; self.stats = {"frame_ms": [], "llm_s": [], "frames": 0}
+        self.prop = GeoProposals(flat=False, zmin=0.03, gap0=0.045, band=0.03, dmax=dmax); self.tracks = []; self.miss = {}; self.G = {}; self.nf = 0; self.CELL = 0.1; self.floor = {}; self.overlay = []; self.twin_cos = 0.0; mem.distinct.add(source); self.susp = {}; self.asked = {}; v = mem.site.get("vocab"); self.vocab = ("现场常见的物品有:" + "、".join(v) + "。是其中某一样就用这个叫法(前面可以加颜色),都不是就按你看到的起名。") if v else ""; self.stats = {"frame_ms": [], "llm_s": [], "frames": 0}
     def frame(self, rgb, depth, cam, t):
         """rgb [H,W,3]、depth [H,W](米,没有的地方 0 或 inf)、cam(perception_kit.Camera,场地坐标系)。返回这一帧产生的事件。
         远处的雷达点稀,一帧里一样东西常被圈成几小块、而且只看得到朝着狗的那一面。所以不按单帧的块认:
@@ -91,7 +91,10 @@ class MobileWatcher:
         near = [(dd / g - 0.6 * max(name_sim(d["name"], n) for n in e.names), e) for dd, e in near for g in [0.7 if self.source not in e.sources else 0.45] if dd < g]; near.sort(key=lambda x: x[0])      # 挨着的几样东西:优先对上名字像的那一条
         gap = lambda p, q: max(0.0, max(p[0], q[0]) - min(p[2], q[2]), max(p[1], q[1]) - min(p[3], q[3]))
         for q in sorted([q for q in self.tracks if q is not tr and q["eid"] and self.mem.E[q["eid"]].state == "在位" and d["name"] == self.mem.E[q["eid"]].name and gap(q["box3"], tr["box3"]) < 0.8], key=lambda q: gap(q["box3"], tr["box3"]))[:1]:
-            e = self.mem.E[q["eid"]]; tr["eid"] = e.id; self._union(e, t); return evs                     # 紧挨着、名字又一模一样的两片:同一样东西的两部分(镂空的推车、架子)
+            e = self.mem.E[q["eid"]]; c_ = float(np.dot(f, e.feats[self.source]) / (np.linalg.norm(f) * np.linalg.norm(e.feats[self.source]) + 1e-9)) if self.source in e.feats else 0.0
+            if getattr(self, "dbg", None) is not None: print(f"      dbg 同名相邻 {d['name']} {[round(v, 2) for v in tr['xyz'][:2]]} ~ {[round(float(v), 2) for v in e.xyz[:2]]} 间隔 {gap(q['box3'], tr['box3']):.2f} 相似 {c_:.2f}", flush=True)
+            if c_ < self.twin_cos: continue
+            tr["eid"] = e.id; self._union(e, t); return evs                                               # 紧挨着、名字一模一样、看上去也像的两片:同一样东西的两部分(镂空的推车、架子)
         hit = None
         if near:
             e0 = near[0][1]; n0, p0 = e0.name, e0.xyz.copy(); hit = (e0, False); self.mem._update(e0, d, self.source, t)
