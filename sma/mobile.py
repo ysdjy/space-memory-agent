@@ -90,13 +90,8 @@ class MobileWatcher:
         near = sorted(((float(np.hypot(e.xyz[0] - d["xyz"][0], e.xyz[1] - d["xyz"][1])), e) for e in self.mem.present() if e.id not in mine), key=lambda x: x[0])
         near = [(dd / g - 0.6 * max(name_sim(d["name"], n) for n in e.names), e) for dd, e in near for g in [0.7 if self.source not in e.sources else 0.45] if dd < g]; near.sort(key=lambda x: x[0])      # 挨着的几样东西:优先对上名字像的那一条
         gap = lambda p, q: max(0.0, max(p[0], q[0]) - min(p[2], q[2]), max(p[1], q[1]) - min(p[3], q[3]))
-        for q in sorted([q for q in self.tracks if q is not tr and q["eid"] and self.mem.E[q["eid"]].state == "在位" and (gap(q["box3"], tr["box3"]) < 0.75 if d["name"] == self.mem.E[q["eid"]].name else gap(q["box3"], tr["box3"]) < 0.3)], key=lambda q: gap(q["box3"], tr["box3"]))[:1]:
-            e = self.mem.E[q["eid"]]; cam = tr["best_cam"]; im2 = rgb.copy(); cv2.rectangle(im2, (b[0], b[1]), (b[2], b[3]), (255, 0, 0), 4); X0, Y0, X1, Y1, Hh = q["box3"]
-            uv, z = cam.project(np.array([[x, y, zz] for x in (X0, X1) for y in (Y0, Y1) for zz in (0.0, Hh)]))
-            if z.min() < 0.4: continue
-            cv2.rectangle(im2, (int(uv[:, 0].min()), int(uv[:, 1].min())), (int(uv[:, 0].max()), int(uv[:, 1].max())), (0, 80, 255), 4)
-            one = self.llm.ask_json("只输出 JSON。", f"画面里红框和蓝框各圈了一块(红框那块被认成「{d['name']}」,蓝框那块被认成「{e.name}」)。它们是同一样东西的两个部分(比如同一辆推车的两头、同一个架子的两条腿),还是两样分开摆放的东西?拿不准就答 false。只输出 JSON:{{\"one\": true 或 false}}", [im2], max_tokens=30, width=960, tag="是否同一件") or {}
-            if isinstance(one, dict) and one.get("one"): tr["eid"] = e.id; self._union(e, t); return evs
+        for q in sorted([q for q in self.tracks if q is not tr and q["eid"] and self.mem.E[q["eid"]].state == "在位" and d["name"] == self.mem.E[q["eid"]].name and gap(q["box3"], tr["box3"]) < 0.8], key=lambda q: gap(q["box3"], tr["box3"]))[:1]:
+            e = self.mem.E[q["eid"]]; tr["eid"] = e.id; self._union(e, t); return evs                     # 紧挨着、名字又一模一样的两片:同一样东西的两部分(镂空的推车、架子)
         hit = None
         if near: hit = (near[0][1], False); self.mem._update(near[0][1], d, self.source, t)
         if hit is not None:                                                                             # 记忆里这个位置已经有东西(别的设备记的):近处看过了,名字和把握更新
