@@ -25,8 +25,8 @@ KEY = secrets.token_bytes(16); TOKEN = hmac.new(KEY, PW.encode(), hashlib.sha256
 llm = LLM(); busy = threading.Semaphore(2); cache = {}; fails = {}
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".jpg": "image/jpeg", ".png": "image/png", ".css": "text/css"}
 LOGIN = """<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>空间记忆智能体</title>
-<body style="margin:0;background:#d9eefb;color:#243240;font:16px/1.6 system-ui,'PingFang SC','Microsoft YaHei',sans-serif;display:grid;place-items:center;min-height:100vh">
-<form method=post action=login style="width:min(340px,86vw);background:#fff;padding:26px;border-radius:8px"><h1 style="font-size:22px;margin:0 0 6px">空间记忆智能体</h1><p style="color:#7a8794;margin:0 0 18px">在线演示 · 请输入访问口令</p>
+<body style="margin:0;background:#fff;color:#243240;font:16px/1.6 system-ui,'PingFang SC','Microsoft YaHei',sans-serif;display:grid;place-items:center;min-height:100vh">
+<form method=post action=login style="width:min(340px,86vw);background:#fff;padding:26px;border-radius:8px;border:1px solid #e1e6eb"><h1 style="font-size:22px;margin:0 0 6px">空间记忆智能体</h1><p style="color:#7a8794;margin:0 0 18px">在线演示 · 请输入访问口令</p>
 <input name=pw type=password autofocus placeholder="口令" style="width:100%;box-sizing:border-box;padding:11px 12px;border-radius:6px;border:1px solid #e1e6eb;background:#fff;color:#243240;font-size:16px">
 <button style="margin-top:12px;width:100%;padding:11px;border:0;border-radius:6px;background:#2b8fd6;color:#fff;font-size:16px">进入</button>__MSG__</form>"""
 def data(n):
