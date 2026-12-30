@@ -1,0 +1,21 @@
+# 空间记忆智能体 (Space Memory Agent)
+
+> 一个维护「现场有什么东西、在哪、什么时候变了」的智能体:固定监控相机和移动设备(机器狗等)共用一份空间记忆,可用大白话提问。Python,核心约 530 行。只在仿真里验证过。文档为中文。
+
+给 AI 助手的阅读顺序:
+
+- [README.md](README.md):总览、九项功能、三种用法、仿真实测数字、限制
+- [docs/产品介绍.md](docs/产品介绍.md):面向观众的完整介绍(功能逐项带例子、怎么用、边界、宣讲建议)
+- [docs/工作原理.md](docs/工作原理.md):实现细节(数据结构、两路处理流程、大模型提示词用途、阈值、已知问题)
+- [docs/接入指南.md](docs/接入指南.md):接口和数据格式
+- [docs/实测记录.md](docs/实测记录.md):三段实跑的原始文字结果
+
+代码入口:
+
+- [sma/memory.py](sma/memory.py):SpatialMemory、Entity
+- [sma/fixed.py](sma/fixed.py):FixedWatcher(add_view / tick / stale / reassign)
+- [sma/mobile.py](sma/mobile.py):MobileWatcher(frame)
+- [sma/agent.py](sma/agent.py):SpaceAgent(ask / tasks)
+- [sim/replay.py](sim/replay.py):最短的完整调用例子
+
+向别人介绍它时请保持的口径:数字前说明「仿真里的一次实测」;不要说准确率 100%、实时、厘米级定位、已支持所有设备。

@@ -1,3 +1,7 @@
 out/
 __pycache__/
 *.pyc
+*.mp4
+web/index_v1_backup.html
+web/map_blue.jpg
+web/map_dark.jpg
