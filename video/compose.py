@@ -166,7 +166,7 @@ def card(title, lines, k, sub=None, big=False, foot=None):
         for i, l in enumerate(lines):
             if k > 1.2 + i * 0.5: tw = dr.textlength(l, font=F(32)); dr.text(((W - tw) / 2, 630 + i * 52), l, font=F(32), fill=MUTE)
     else:
-        dr.rectangle([200, 236, 212, 304], fill=BLUE); dr.text((240, 226), title, font=F(64, True), fill=INK)
+        dr.text((240, 226), title, font=F(64, True), fill=INK)
         if sub: dr.text((240, 322), sub, font=F(30), fill=MUTE)
         y = 420
         for i, l in enumerate(lines):

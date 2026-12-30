@@ -5,199 +5,192 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>空间记忆智能体 · 在线演示</title>
 <style>
-:root { --bg:#ffffff; --panel:#ffffff; --panel2:#f3f6f9; --line:#e1e6eb; --ink:#243240; --mute:#7a8794; --cam:#2b8fd6; --dog:#e8912d; --both:#2fae7b; --warn:#e5484d; --scene:#d98a1f; --accent:#2b8fd6; }
+:root { --line:#e4e8ec; --ink:#1f2933; --mute:#7b8794; --soft:#f4f6f8; --accent:#2b8fd6; --warn:#d9363e; --cam:#2b8fd6; --dog:#e8912d; --both:#2fae7b; }
 * { box-sizing:border-box; }
-html,body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.6 system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; }
+html,body { margin:0; background:#fff; color:var(--ink); font:15px/1.65 system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; }
 button { font:inherit; color:inherit; cursor:pointer; }
-header { display:flex; align-items:center; gap:20px; padding:10px 20px; flex-wrap:wrap; position:sticky; top:0; background:#fff; border-bottom:1px solid var(--line); z-index:20; }
-header h1 { font-size:18px; margin:0; font-weight:650; white-space:nowrap; }
-header h1 small { font-size:12px; color:var(--mute); font-weight:400; margin-left:8px; }
-nav { display:flex; gap:4px; flex-wrap:wrap; }
-nav button { background:none; border:0; border-radius:6px; padding:6px 12px; color:var(--mute); }
-nav button:hover { color:var(--ink); }
-nav button.on { background:var(--accent); color:#fff; }
-nav button b { font-weight:600; margin-right:4px; }
-main { padding:14px 20px 28px; max-width:1760px; margin:0 auto; }
 .hide { display:none !important; }
-#intro { max-width:1180px; margin:0 auto; }
-.hero { padding:18px 0 4px; }
-.hero h2 { font-size:28px; margin:0 0 8px; }
-.hero p { font-size:16px; color:#4a5a69; margin:0; max-width:820px; }
-.cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; margin:16px 0; }
-.card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:14px 16px; }
-.card h3 { margin:0 0 8px; font-size:15px; color:var(--accent); font-weight:600; }
-.card ul, .card ol { margin:0; padding-left:1.2em; }
-.card li { margin:3px 0; }
-.card p { margin:4px 0; }
 .mute { color:var(--mute); }
-.stagepick { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; margin:12px 0 18px; }
-.stagepick button { text-align:left; background:#fff; border:1px solid var(--line); border-radius:8px; padding:14px 16px; }
-.stagepick button:hover { border-color:var(--accent); }
-.stagepick b { display:block; font-size:16px; margin-bottom:4px; }
-.stagepick span { color:var(--mute); }
-.stagepick em { display:block; font-style:normal; margin-top:8px; color:var(--accent); font-variant-numeric:tabular-nums; }
-.two { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:12px; align-items:start; }
-@media (max-width:900px) { .two { grid-template-columns:1fr; } }
-table.t { border-collapse:collapse; width:100%; }
-table.t th, table.t td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
-table.t th { color:var(--mute); font-weight:500; font-size:12.5px; }
-table.t td.num { font-variant-numeric:tabular-nums; white-space:nowrap; }
-#cap { display:flex; gap:10px; align-items:flex-start; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 14px; min-height:46px; margin-bottom:10px; font-size:15px; }
-#cap .tag { flex:none; font-size:12px; padding:1px 8px; border-radius:6px; background:var(--accent); color:#fff; margin-top:2px; white-space:nowrap; }
-#cap.scene .tag { background:var(--scene); }
-#grid { display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,1.12fr) minmax(290px,.64fr); gap:10px; align-items:start; }
-@media (max-width:1250px) { #grid { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } #side { grid-column:1 / -1; } }
-@media (max-width:760px) { #grid { grid-template-columns:1fr; } main { padding:10px; } }
-.box { background:var(--panel); border:1px solid var(--line); border-radius:8px; overflow:hidden; }
-.box > h4 { margin:0; padding:8px 12px; font-size:13px; font-weight:500; color:var(--mute); border-bottom:1px solid var(--line); display:flex; justify-content:space-between; gap:8px; align-items:center; }
-#feeds { display:grid; gap:6px; padding:6px; }
+header { display:flex; align-items:center; gap:28px; padding:0 24px; height:52px; position:sticky; top:0; background:#fff; border-bottom:1px solid var(--line); z-index:20; overflow-x:auto; }
+header h1 { font-size:16px; margin:0; font-weight:600; white-space:nowrap; }
+nav { display:flex; gap:22px; height:100%; }
+nav button { background:none; border:0; border-bottom:2px solid transparent; padding:0 2px; color:var(--mute); white-space:nowrap; }
+nav button:hover { color:var(--ink); }
+nav button.on { color:var(--ink); border-bottom-color:var(--accent); }
+main { padding:16px 24px 32px; max-width:1680px; margin:0 auto; }
+
+/* 简介:一页普通的说明文档 */
+#intro { max-width:820px; margin:0 auto; padding-top:20px; }
+#intro h2 { font-size:28px; line-height:1.35; margin:0 0 10px; }
+#intro .lead { font-size:17px; color:#4b5763; margin:0 0 28px; }
+#intro h3 { font-size:17px; margin:34px 0 8px; }
+#intro p { margin:6px 0; }
+#intro ul, #intro ol { margin:6px 0; padding-left:1.3em; }
+#intro li { margin:5px 0; }
+#pick { margin-top:12px; border-top:1px solid var(--line); }
+#pick button { display:grid; grid-template-columns:1fr auto 16px; gap:4px 16px; align-items:center; width:100%; text-align:left; background:none; border:0; border-bottom:1px solid var(--line); padding:14px 8px; min-height:74px; }
+#pick button:hover { background:var(--soft); }
+#pick b { display:block; font-size:16px; font-weight:600; }
+#pick span { color:var(--mute); font-size:14px; }
+#pick em { font-style:normal; font-variant-numeric:tabular-nums; white-space:nowrap; min-width:9em; text-align:right; }
+#pick i { font-style:normal; color:var(--mute); }
+#imap { display:block; width:100%; aspect-ratio:1400 / 1180; background:var(--soft); border-radius:6px; margin-top:10px; }
+
+/* 回放:左边看画面和进度,右边看它记住了什么 */
+#stage { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(340px,1fr); gap:24px; align-items:start; }
+@media (max-width:980px) { #stage { grid-template-columns:1fr; } main { padding:12px; } }
+#feeds { display:grid; gap:6px; }
 #feeds.c4 { grid-template-columns:1fr 1fr; }
-.feed { position:relative; background:#e9eef2; border-radius:6px; overflow:hidden; border:2px solid transparent; transition:border-color .25s; }
-.feed.flash { border-color:var(--warn); }
-.feed canvas { display:block; width:100%; height:auto; }
-.feed .lab { position:absolute; left:6px; top:5px; font-size:12px; background:rgba(255,255,255,.88); padding:1px 7px; border-radius:4px; pointer-events:none; }
-.feed .lab i { font-style:normal; color:var(--mute); margin-left:5px; }
+.feed { position:relative; background:var(--soft); border-radius:6px; overflow:hidden; outline:2px solid transparent; outline-offset:-2px; transition:outline-color .25s; }
+.feed.flash { outline-color:var(--warn); }
+.feed canvas { display:block; width:100%; aspect-ratio:16 / 9; }
 .feed.dogf { grid-column:1 / -1; }
-#mapwrap { position:relative; }
-#map { display:block; width:100%; height:auto; cursor:pointer; }
-#legend { display:flex; flex-wrap:wrap; gap:4px 12px; padding:7px 12px; border-top:1px solid var(--line); font-size:12px; color:var(--mute); align-items:center; }
-#legend span::before { content:""; display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:5px; background:var(--c); vertical-align:0; }
-#legend label { margin-left:auto; cursor:pointer; color:var(--ink); }
-#side .tabs { display:flex; border-bottom:1px solid var(--line); }
-#side .tabs button { flex:1; background:none; border:0; border-bottom:2px solid transparent; padding:8px 4px; color:var(--mute); }
-#side .tabs button.on { color:var(--ink); border-bottom-color:var(--accent); }
-#side .pane { max-height:620px; overflow:auto; }
-#detail { padding:10px 12px; border-bottom:1px solid var(--line); display:flex; gap:10px; }
-#detail img { width:84px; height:84px; border-radius:6px; object-fit:cover; background:#e9eef2; flex:none; }
-#detail b { font-size:15px; }
-.ev { padding:7px 12px; border-bottom:1px solid var(--line); display:flex; gap:8px; cursor:pointer; }
-.ev:hover { background:var(--panel2); }
-.ev time { flex:none; color:var(--mute); font-variant-numeric:tabular-nums; font-size:12px; width:38px; padding-top:1px; }
-.ev .k { flex:none; font-size:12px; padding:0 6px; border-radius:4px; height:20px; line-height:20px; background:var(--panel2); color:var(--mute); }
-.ev.hot .k { background:#fdecec; color:var(--warn); }
-.ev.dim { color:var(--mute); }
-.ev.scene { background:#fff8ec; cursor:default; }
-.ev.scene .k { background:#fbe9c8; color:#a96a10; }
-.row { padding:7px 12px; border-bottom:1px solid var(--line); cursor:pointer; display:grid; grid-template-columns:1fr auto; gap:2px 8px; }
-.row:hover, .row.sel { background:var(--panel2); }
-.row .w { color:var(--mute); font-size:12.5px; grid-column:1 / -1; }
-.row .st { font-size:12px; }
-.row.gone b { text-decoration:line-through; color:var(--mute); }
-.chip { display:inline-block; font-size:11px; padding:0 5px; border-radius:3px; margin-left:4px; background:var(--panel2); color:var(--mute); }
-.chip.c { color:var(--cam); background:#e8f3fb; } .chip.d { color:#b96d12; background:#fdf1e0; }
-.bar { display:inline-block; width:44px; height:5px; background:var(--line); border-radius:3px; vertical-align:2px; margin-right:4px; overflow:hidden; }
-.bar i { display:block; height:100%; background:var(--both); }
-#ctl { display:flex; align-items:center; gap:10px; margin-bottom:10px; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:8px 12px; flex-wrap:wrap; }
-#ctl button, #spd { background:#fff; color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:5px 12px; font:inherit; }
+.feed.dogf canvas { aspect-ratio:4 / 3; width:auto; height:min(52vh, 75vw); max-width:100%; margin:0 auto; }
+#feeds.hasdog { grid-template-columns:repeat(4,1fr); }
+#feeds.hasdog .lab { font-size:11.5px; padding:0 6px; }
+@media (max-width:700px) { #feeds.hasdog { grid-template-columns:1fr 1fr; } header { gap:16px; padding:0 12px; scrollbar-width:none; } header::-webkit-scrollbar { display:none; } nav { gap:16px; } }
+.feed .lab { position:absolute; left:8px; top:7px; font-size:12.5px; background:rgba(255,255,255,.9); padding:1px 8px; border-radius:4px; pointer-events:none; }
+#ctl { display:flex; align-items:center; gap:12px; margin-top:10px; flex-wrap:wrap; }
+#ctl button, #spd { background:#fff; color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:6px 14px; font:inherit; }
 #ctl button:hover { border-color:var(--accent); }
-#play { min-width:74px; background:var(--accent) !important; border-color:var(--accent) !important; color:#fff !important; }
-#tl { position:relative; flex:1; min-width:220px; height:30px; cursor:pointer; touch-action:none; }
+#play { min-width:92px; background:var(--accent) !important; border-color:var(--accent) !important; color:#fff !important; }
+#tl { position:relative; flex:1; min-width:200px; height:30px; cursor:pointer; touch-action:none; }
 #tl .trk { position:absolute; left:0; right:0; top:13px; height:4px; background:var(--line); border-radius:2px; }
 #tl .fill { position:absolute; left:0; top:13px; height:4px; background:var(--accent); border-radius:2px; }
-#tl .mk { position:absolute; top:7px; width:3px; height:16px; margin-left:-1px; border-radius:2px; background:#b8c2cc; }
-#tl .mk.scene { background:var(--scene); width:4px; }
+#tl .mk { position:absolute; top:9px; width:2px; height:12px; margin-left:-1px; background:#b8c2cc; }
 #tl .mk.hot { background:var(--warn); top:11px; height:8px; width:8px; margin-left:-4px; border-radius:50%; }
 #tl .knob { position:absolute; top:8px; width:14px; height:14px; margin-left:-7px; border-radius:50%; background:#fff; border:3px solid var(--accent); }
-#clock { font-variant-numeric:tabular-nums; color:var(--mute); white-space:nowrap; }
-#ask { margin-top:10px; }
-#ask .in { display:flex; gap:8px; padding:10px 12px; flex-wrap:wrap; }
-#ask input { flex:1; min-width:200px; padding:8px 12px; border-radius:6px; border:1px solid var(--line); background:#fff; color:var(--ink); font:inherit; }
+#clock { font-variant-numeric:tabular-nums; color:var(--mute); white-space:nowrap; font-size:14px; }
+#cap { min-height:60px; margin:12px 0 0; font-size:16px; }
+#cap .found { color:var(--warn); }
+#ask { margin-top:18px; padding-top:16px; border-top:1px solid var(--line); }
+#ask .in { display:flex; gap:8px; }
+#ask input { flex:1; min-width:0; padding:8px 12px; border-radius:6px; border:1px solid var(--line); background:#fff; color:var(--ink); font:inherit; }
 #ask input:focus { outline:none; border-color:var(--accent); }
-#ask .in button { padding:8px 18px; border-radius:6px; border:0; background:var(--accent); color:#fff; }
-#chips { padding:0 12px 10px; display:flex; flex-wrap:wrap; gap:6px; }
-#chips button { background:var(--panel2); border:0; border-radius:6px; padding:3px 10px; font-size:13px; color:#4a5a69; }
-#chips button:hover { color:var(--accent); }
-#qa { padding:0 12px 4px; max-height:230px; overflow:auto; }
-.q { margin:8px 0 2px; color:var(--accent); } .a { margin:0 0 10px; padding-left:12px; border-left:2px solid var(--line); white-space:pre-wrap; }
+#ask .in button { padding:8px 18px; border-radius:6px; border:0; background:var(--accent); color:#fff; white-space:nowrap; }
+#chips { display:flex; flex-wrap:wrap; gap:4px 16px; margin-top:8px; font-size:14px; }
+#chips button { background:none; border:0; padding:0; color:var(--accent); }
+#chips button:hover { text-decoration:underline; }
+#qa { margin-top:6px; }
+.q { margin:12px 0 2px; font-weight:600; } .a { margin:0; white-space:pre-wrap; }
 .a small { display:block; color:var(--mute); margin-top:2px; }
-footer { color:#6f8496; font-size:12.5px; margin-top:16px; text-align:center; }
+#map { display:block; width:100%; aspect-ratio:1400 / 1180; background:var(--soft); border-radius:6px; cursor:pointer; }
+#legend { display:flex; flex-wrap:wrap; gap:2px 14px; padding:8px 0 0; font-size:13px; color:var(--mute); align-items:center; }
+#legend span::before { content:""; display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:5px; background:var(--c); }
+#legend label { margin-left:auto; cursor:pointer; }
+#side { margin-top:14px; }
+#side .tabs { display:flex; gap:22px; border-bottom:1px solid var(--line); }
+#side .tabs button { background:none; border:0; border-bottom:2px solid transparent; padding:8px 2px; color:var(--mute); margin-bottom:-1px; }
+#side .tabs button.on { color:var(--ink); border-bottom-color:var(--accent); }
+#side .pane { max-height:420px; overflow:auto; }
+#detail { padding:12px 0; border-bottom:1px solid var(--line); display:flex; gap:12px; font-size:14px; }
+#detail img { width:84px; height:84px; border-radius:6px; object-fit:cover; background:var(--soft); flex:none; }
+#detail b { font-size:15px; }
+.ev, .row { padding:9px 8px; border-bottom:1px solid var(--line); cursor:pointer; font-size:14px; }
+.ev { display:grid; grid-template-columns:40px 1fr; gap:8px; }
+.ev:hover, .row:hover, .row.sel { background:var(--soft); }
+.ev time { color:var(--mute); font-variant-numeric:tabular-nums; font-size:13px; }
+.ev.hot span b { color:var(--warn); font-weight:600; }
+.ev.dim { color:var(--mute); }
+.ev.scene { cursor:default; font-weight:600; }
+.ev.none { cursor:default; }
+.row { display:grid; grid-template-columns:1fr auto; gap:0 8px; }
+.row .w { color:var(--mute); font-size:13px; grid-column:1 / -1; }
+.row .st { color:var(--warn); font-size:13px; }
+.row.gone b { color:var(--mute); font-weight:400; }
+footer { color:var(--mute); font-size:13px; margin:28px auto 0; text-align:center; }
 </style>
 </head>
 <body>
 <header>
-  <h1>空间记忆智能体<small>在线演示 · 仿真实测回放</small></h1>
+  <h1>空间记忆智能体</h1>
   <nav id="nav">
     <button data-s="0" class="on">简介</button>
-    <button data-s="1"><b>①</b>固定监控相机</button>
-    <button data-s="2"><b>②</b>机器狗(移动相机)</button>
-    <button data-s="3"><b>③</b>两者共同维护</button>
+    <button data-s="1">监控相机</button>
+    <button data-s="2">机器狗</button>
+    <button data-s="3">相机 + 机器狗</button>
   </nav>
 </header>
 <main>
 <section id="intro">
-  <div class="hero">
-    <h2>接上摄像头,它替你记住「什么东西、在哪儿」</h2>
-    <p>东西少了、多了、被挪了,它自己发现并记进流水账;你随口问一句「灭火器在哪」「今天有什么变化」,它用大白话回答。</p>
+  <h2>接上摄像头,它替你记住现场每样东西在哪</h2>
+  <p class="lead">东西被拿走、新放进来、被挪了地方,它自己发现并记下来。你问一句「灭火器在哪」,它直接回答。</p>
+
+  <h3>看实测回放</h3>
+  <p class="mute">一个约 800 平方米的大厅,放了 15 件工业物品。下面三段都是仿真里实际跑出来的记录,可以拖动进度,也可以随时提问。</p>
+  <div id="pick">
+    <button data-s="1"><div><b>只用监控相机</b><span>四台固定相机记住现场;东西被拿走、新增、挪动,十几秒内发现</span></div><em>&nbsp;</em><i>›</i></button>
+    <button data-s="2"><div><b>只用机器狗</b><span>不停步走一圈,边走边记;随身记录仪、智能头盔同理</span></div><em>&nbsp;</em><i>›</i></button>
+    <button data-s="3"><div><b>相机和机器狗一起</b><span>共用一份记忆;相机看不到、没看清的地方,派机器狗去看</span></div><em>&nbsp;</em><i>›</i></button>
   </div>
-  <div class="cards">
-    <div class="card"><h3>使用条件</h3><ul>
-      <li><b>接入摄像头即可使用</b>:固定的监控相机只要画面(装好后标一次相机的位置和朝向)。</li>
-      <li><b>扩展:深度相机 / 雷达 + IMU 定位</b>:带上距离信息和设备自己的位置,摄像头装在会走动的设备上也能用。</li>
-      <li>一个大模型接口(本演示用本机部署的 Qwen,可换成 DeepSeek 等其他模型)。</li></ul></div>
-    <div class="card"><h3>可以用在哪</h3><ul>
-      <li>监控摄像头(园区、车间、仓库、展厅)</li><li>机器狗巡检</li><li>AGV、物流车</li><li>智能头盔、安全员随身记录仪</li></ul>
-      <p class="mute">多台设备可以接进同一份记忆,互相补充、互相印证。</p></div>
-    <div class="card"><h3>功能</h3><ol>
-      <li><b>盘点</b>:看一遍,记住现场有什么、各在哪个区域的大概什么位置。</li>
-      <li><b>盯变化</b>:固定相机每 2 秒比一次画面,东西不见了、新出现了、被挪到哪了,都记进流水账。</li>
-      <li><b>问答</b>:问「某样东西在哪」「今天有什么变化」「哪里看不到」。</li>
-      <li><b>多设备共用一份记忆</b>:固定相机和移动设备看到的合成一份,被几路都看到的更可信。</li>
-      <li><b>主动派活</b>:告诉机器狗哪里是相机盲区要去看、哪样东西没把握要走近核实。</li></ol></div>
-    <div class="card"><h3>使用步骤</h3><ol>
-      <li>接入设备:固定相机填地址、标位置朝向;移动设备接上画面、距离和位置。</li>
-      <li>给一张场地平面图,把区域划好、起好名字(如「西厅南段」)。</li>
-      <li>开机,智能体自动盘点(本演示约 45 秒)。</li>
-      <li>之后它自己盯着;有变化就记录,随时可以提问。</li></ol>
-      <p class="mute">不需要事先给每样物品拍照登记;可以给一份现场常见物品的叫法名单,让名字更统一。</p></div>
-  </div>
-  <h3 style="margin:22px 0 4px">三段演示(点击进入)</h3>
-  <p class="mute" style="margin:0">场地:一个 L 形大厅,约 800 平方米,放了 15 件工业物品。每一段都是在仿真里实际跑出来的记录,可以拖时间轴回看,也可以随时提问。</p>
-  <div class="stagepick" id="pick"></div>
-  <div class="two">
-    <div class="box"><h4>相机装在哪:4 台相机能看到约 95% 的地面</h4><canvas id="imap" style="display:block;width:100%"></canvas>
-      <div id="legend" style="border-top:1px solid var(--line)"><span style="--c:var(--cam)">监控相机及朝向(每台 2–3 个预置朝向轮流转)</span><span style="--c:var(--warn)">盲区(红色格子)</span></div></div>
-    <div>
-      <div class="card"><h3>布置分析</h3>
-        <p>按大厅的墙和展台算了遮挡:相机装在 2.5 米高、有效识别距离按 14 米算,<b>4 台</b>(北墙中段、L 形拐角、西厅西南侧、东端)能覆盖约 <b>95%</b> 的地面;加到 6 台能到约 98%。</p>
-        <p>剩下约 34 平方米看不到,主要在西北角、北墙展台之间和西墙展台背后。演示里特意把 2 件物品放进了西北角盲区——只靠相机记不到它们,要靠机器狗去补。</p></div>
-      <div class="card" style="margin-top:12px"><h3>实测结果(本页回放的这三次运行)</h3><table class="t" id="sum"></table>
-        <p class="mute" style="margin-top:8px">说明:全部在仿真里完成,真实相机画面和真机还没有测。物品名称由大模型现场起,可能和实际叫法不同(如把「配电箱」叫成「灰色箱子」)。</p></div>
-    </div>
-  </div>
+
+  <h3>使用条件</h3>
+  <ul>
+    <li>接上摄像头就能用,普通监控摄像头即可。</li>
+    <li>要装在会走动的设备上,还需要能测距离、能知道自己位置的传感器(深度相机或雷达,加 IMU)。</li>
+    <li>不用提前给每样东西拍照登记。</li>
+  </ul>
+
+  <h3>可以用在哪</h3>
+  <p>监控摄像头(园区、车间、仓库、展厅)、机器狗巡检、AGV 和物流车、智能头盔、安全员随身记录仪。几台设备可以接进同一份记忆。</p>
+
+  <h3>它能做什么</h3>
+  <ul>
+    <li>记住现场有哪些东西,各自在哪个区域的什么位置。</li>
+    <li>东西被拿走、新放进来、被挪了地方,自动发现并记下来。</li>
+    <li>回答「某样东西在哪」「今天有什么变化」这类问题。</li>
+    <li>把几台设备看到的合成一份记忆,一台看不到的由另一台补上。</li>
+    <li>哪里没人看、哪样东西没看清,派机器狗过去看。</li>
+  </ul>
+
+  <h3>怎么用</h3>
+  <ol>
+    <li>接上设备。</li>
+    <li>给一张场地平面图,标好各区域的名字。</li>
+    <li>开机,它自己把现场盘点一遍。</li>
+    <li>之后它自己盯着,你随时可以问。</li>
+  </ol>
+
+  <h3>这个大厅的相机装在哪</h3>
+  <p>4 台相机(图中蓝点,每台轮流转 2 到 3 个朝向)能看到约 95% 的地面,加到 6 台约 98%。红色是看不到的角落,共约 34 平方米。演示里特意在西北角的红色区域放了 2 件物品。</p>
+  <canvas id="imap"></canvas>
 </section>
 
 <section id="stage" class="hide">
-  <div id="cap"><span class="tag" id="capk">阶段</span><span id="capt"></span></div>
-  <div id="ctl">
-    <button id="play">▶ 播放</button>
-    <button id="next" title="跳到下一个现场变化或阶段">下一幕 ⏭</button>
-    <div id="tl"><div class="trk"></div><div class="fill"></div><div id="mks"></div><div class="knob"></div></div>
-    <span id="clock">0:00</span>
-    <select id="spd"><option value="1">1× 实时</option><option value="2">2×</option><option value="4" selected>4×</option><option value="8">8×</option><option value="16">16×</option></select>
+  <div>
+    <div id="feeds"></div>
+    <div id="ctl">
+      <button id="play">播放</button>
+      <div id="tl"><div class="trk"></div><div class="fill"></div><div id="mks"></div><div class="knob"></div></div>
+      <span id="clock">0:00</span>
+      <button id="next">跳到下一个变化</button>
+      <select id="spd" aria-label="播放速度"><option value="1">1 倍速</option><option value="2">2 倍速</option><option value="4" selected>4 倍速</option><option value="8">8 倍速</option><option value="16">16 倍速</option></select>
+    </div>
+    <p id="cap"></p>
+    <div id="ask">
+      <div class="in"><input id="q" placeholder="问它一句,它按此刻记住的内容回答" maxlength="100"><button id="send">提问</button></div>
+      <div id="chips"></div><div id="qa"></div>
+    </div>
   </div>
-  <div id="grid">
-    <div><div class="box"><h4><span id="feedt">画面</span><span class="mute" id="feedn"></span></h4><div id="feeds"></div></div>
-    <div class="box" id="ask"><h4><span>问它(按回放到的这一刻的记忆回答,大模型现场作答)</span><span class="mute" id="askt"></span></h4>
-    <div class="in"><input id="q" placeholder="例如:灭火器在哪?今天现场有什么变化?" maxlength="100"><button id="send">提问</button></div>
-    <div id="chips"></div><div id="qa"></div></div></div>
-    <div class="box" id="mapwrap"><h4><span>空间记忆(俯视图)</span><span class="mute" id="mapn"></span></h4><canvas id="map"></canvas>
-      <div id="legend"><span style="--c:var(--cam)">相机看到的</span><span style="--c:var(--dog)">机器狗看到的</span><span style="--c:var(--both)">两路都看到</span><span style="--c:#77808a">不见了</span>
-        <label><input type="checkbox" id="truth"> 显示真实位置(对答案)</label></div></div>
-    <div class="box" id="side">
-      <div class="tabs"><button data-p="log" class="on">流水账</button><button data-p="tab">物品表 <span id="cnt"></span></button></div>
+  <div>
+    <canvas id="map"></canvas>
+    <div id="legend"><span style="--c:var(--cam)">相机看到的</span><span style="--c:var(--dog)">机器狗看到的</span><span style="--c:var(--both)">都看到的</span><span style="--c:#9aa3ad">不见了</span>
+      <label><input type="checkbox" id="truth"> 显示物品的真实位置</label></div>
+    <div id="side">
+      <div class="tabs"><button data-p="log" class="on">记录</button><button data-p="tab">物品 <span id="cnt"></span></button></div>
       <div id="detail" class="hide"></div>
       <div class="pane" id="log"></div><div class="pane hide" id="tab"></div>
     </div>
   </div>
 </section>
-<footer>仿真环境实测回放 · 画面、位置和回答均来自实际运行记录,未做后期修改</footer>
+<footer>仿真环境实测回放。画面、位置和回答都来自实际运行记录;物品名称是它自己起的,可能和实际叫法不同。</footer>
 </main>
 
 <script>
 const $ = s => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const CAMN = { C1: '北墙中段', C2: 'L 形拐角', C3: '西厅西南', C4: '东端' };
-const TITLE = { 1: ['① 只有固定监控相机', '四台相机盘点现场;东西被拿走、新增、挪动,几秒到十几秒内发现。'], 2: ['② 只有机器狗(移动相机)', '不停步走一圈,边走边记;往回走时发现东西不见了、被挪了。'], 3: ['③ 相机 + 机器狗共同维护', '同一份记忆:智能体派机器狗去看盲区、核实没把握的东西。'] };
+const TITLE0 = { 1: ['① 只有固定监控相机', '四台相机盘点现场;东西被拿走、新增、挪动,几秒到十几秒内发现。'], 2: ['② 只有机器狗(移动相机)', '不停步走一圈,边走边记;往回走时发现东西不见了、被挪了。'], 3: ['③ 相机 + 机器狗共同维护', '同一份记忆:智能体派机器狗去看盲区、核实没把握的东西。'] };
 const COL = { cam: '#2b8fd6', dog: '#e8912d', both: '#2fae7b', gone: '#9aa3ad', warn: '#e5484d', scene: '#d98a1f' };
 const HOT = new Set(['不见了', '新增', '挪动了']);
 const S = { stage: 0, D: {}, T: 0, play: false, speed: 4, sel: null, pane: 'log', map: null, mimg: null, last: {}, raf: 0, asked: {} };
@@ -213,7 +206,7 @@ async function getData(n) {
   d.camBy = {}; d.cam.forEach((c, i) => { c.i = i; (d.camBy[c.v.slice(0, 2)] ||= []).push(c); });
   d.names = {}; d.snaps.forEach(s => s.ents.forEach(e => d.names[e.id] = e.name));
   d.marks = d.marks.reduce((o, m) => { const p = o.at(-1); if (p && p.kind === '现场' && m.kind !== '现场' && m.t - p.t < 1.5) { p.text += ' ' + m.text.replace(/^盲区相机看不到,/, ''); if (m.xy) p.xy = m.xy; } else o.push({ ...m }); return o; }, []);
-  d.hot = d.stream.filter(e => HOT.has(e.kind) && !e.merged); d.scenes = d.marks.filter(m => m.kind === '现场'); d.scenes.forEach((m, i) => { const end = d.scenes[i + 1] ? d.scenes[i + 1].t : 1e9; m.found = d.hot.filter(e => e.t >= m.t - .5 && e.t < end); });
+  d.marks.forEach(m => { if (m.kind === '现场') m.text = m.text.replace(/盲区/g, '看不到的角落').replace(/智能体/g, '它').replace(/\(相机看不到\) /, '。').replace(/定时去看:/, '去看:').replace(/^狗走远后/, '机器狗走远后').replace(/ 机器狗往回走。.*$/, '。机器狗往回走,顺路核对记住的东西还在不在。'); }); d.hot = d.stream.filter(e => HOT.has(e.kind) && !e.merged); d.scenes = d.marks.filter(m => m.kind === '现场'); d.scenes.forEach((m, i) => { const end = d.scenes[i + 1] ? d.scenes[i + 1].t : 1e9; m.found = d.hot.filter(e => e.t >= m.t - .5 && e.t < end); });
   d.line = [...d.marks.map(m => ({ ...m, mark: 1 })), ...d.stream].sort((a, b) => a.t - b.t);
   d.t_end = Math.max(d.t_end || 0, d.cam.length ? d.cam.at(-1).t : 0, d.dog.length ? d.dog.at(-1).t : 0) + 2;
   return S.D[n] = d;
@@ -235,6 +228,7 @@ function drawCam(g, id, c, look, on) {
   g.fillStyle = COL.cam; g.beginPath(); g.arc(px, py, 8 * U, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = `700 ${10 * U}px system-ui`; g.textAlign = 'center'; g.fillText(id.slice(1), px, py + 3.5 * U);
 }
 function label(g, t, x, y, c) { g.font = `500 ${12 * U}px system-ui,"PingFang SC","Microsoft YaHei",sans-serif`; g.textAlign = 'left'; g.lineWidth = 3 * U; g.strokeStyle = 'rgba(255,255,255,.92)'; g.strokeText(t, x, y); g.fillStyle = c; g.fillText(t, x, y); }
+const TITLE = { 1: ['', '四台监控相机开机,把现场看一遍。'], 2: ['', '机器狗出发,沿巡检路线走一圈。'], 3: ['', '监控相机先把现场看一遍,机器狗在门口待命。'] };
 function drawMap() {
   const d = S.D[S.stage]; if (!d || !S.map) return; const cv = $('#map'), g = mapBase(cv, d, { blind: S.stage !== 2 }), T = S.T; S.hit = [];
   if (S.stage !== 2) for (const id in d.cams) { const k = at(d.camBy[id] || [], T), v = k >= 0 ? +d.camBy[id][k].v.slice(3) - 1 : 0; drawCam(g, id, d.cams[id], d.cams[id].look[v], true); }
@@ -256,81 +250,90 @@ function drawMap() {
     let ly = y + 4 * U, lx = x + 9 * U; const w = (e.name.length * 12 + 6) * U; for (let n = 0; n < 6 && placed.some(p => Math.abs(p[1] - ly) < 13 * U && lx < p[0] + p[2] && p[0] < lx + w); n++) ly += 13 * U; placed.push([lx, ly, w]);
     label(g, e.name, lx, ly, k === 'gone' ? '#9aa3ad' : '#243240'); }
   if ($('#truth').checked) { const ti = at(d.truth, T), put = d.truth[Math.max(0, ti)].put; for (const n in put) { const [x, y] = W2P(put[n][0], put[n][1]); g.strokeStyle = '#243240'; g.lineWidth = 1.5 * U; const r = 7 * U; g.beginPath(); g.moveTo(x - r, y); g.lineTo(x + r, y); g.moveTo(x, y - r); g.lineTo(x, y + r); g.stroke(); label(g, n, x - (8 + n.length * 12) * U, y - 6 * U, '#b45309'); } }
-  const n = ents.filter(e => e.state === '在位').length; $('#mapn').textContent = `记住 ${n} 项` + (ents.length > n ? `,不见了 ${ents.length - n} 项` : ''); $('#cnt').textContent = ents.length ? `(${ents.length})` : '';
+  const n = ents.filter(e => e.state === '在位').length; $('#cnt').textContent = ents.length ? `(${ents.length})` : '';
 }
 // ---------- 画面 ----------
 function setupFeeds() {
-  const f = $('#feeds'), d = S.D[S.stage]; f.innerHTML = ''; f.className = S.stage === 2 ? '' : 'c4'; S.feeds = {};
+  const f = $('#feeds'), d = S.D[S.stage]; f.innerHTML = ''; f.className = S.stage === 2 ? '' : S.stage === 3 ? 'c4 hasdog' : 'c4'; S.feeds = {};
   const add = (id, name, w, h, cls) => { const b = el('div', 'feed ' + (cls || '')), c = el('canvas'); c.width = w; c.height = h; b.append(c, el('div', 'lab', name)); f.append(b); S.feeds[id] = { b, c, lab: b.lastChild }; };
-  if (d.dog.length) add('dog', '机器狗第一视角', 480, 360, 'dogf');
+  if (d.dog.length) add('dog', '机器狗看到的画面', 480, 360, 'dogf');
   if (d.cam.length) for (const id in d.cams) add(id, id, 640, 360);
-  $('#feedt').textContent = S.stage === 1 ? '四台监控相机的实时画面' : S.stage === 2 ? '机器狗的实时画面' : '机器狗 + 四台监控相机的实时画面';
 }
 function drawFeed(id, url, boxes, labtxt, col) {
   const F = S.feeds[id]; if (!F) return; const key = url + '|' + boxes.map(b => b.join()).join(';') + '|' + S.sel; F.lab.innerHTML = labtxt; if (F.key === key) return; F.key = key;
   img(url, o => { if (F.key !== key) return; const c = F.c; if (c.width !== o.naturalWidth) { c.width = o.naturalWidth; c.height = o.naturalHeight; } const g = c.getContext('2d'), u = c.width / (c.clientWidth || c.width), fs = Math.max(11, 11.5 * u); g.drawImage(o, 0, 0); g.font = `500 ${fs}px system-ui,"PingFang SC","Microsoft YaHei",sans-serif`;
-    for (const [eid, x1, y1, x2, y2] of boxes) { const nm = eid ? (S.names[eid] || '') : '辨认中…', cc = eid === S.sel ? '#fff' : eid ? col : 'rgba(255,255,255,.55)'; g.strokeStyle = cc; g.lineWidth = (eid === S.sel ? 2.6 : 1.4) * u; g.strokeRect(x1, y1, x2 - x1, y2 - y1); if (nm) { const w = g.measureText(nm).width + 8, hh = fs + 5, ty = y1 > hh + 1 ? y1 - hh : y2 + 1; g.fillStyle = 'rgba(8,12,16,.72)'; g.fillRect(x1, ty, w, hh); g.fillStyle = cc; g.fillText(nm, x1 + 4, ty + fs); } } });
+    for (const [eid, x1, y1, x2, y2] of boxes) { const nm = eid ? (S.names[eid] || '') : '', cc = eid === S.sel ? '#fff' : eid ? col : 'rgba(255,255,255,.55)'; g.strokeStyle = cc; g.lineWidth = (eid === S.sel ? 2.6 : 1.4) * u; g.strokeRect(x1, y1, x2 - x1, y2 - y1); if (nm) { const w = g.measureText(nm).width + 8, hh = fs + 5, ty = y1 > hh + 1 ? y1 - hh : y2 + 1; g.fillStyle = 'rgba(8,12,16,.72)'; g.fillRect(x1, ty, w, hh); g.fillStyle = cc; g.fillText(nm, x1 + 4, ty + fs); } } });
 }
 function drawFeeds() {
   const d = S.D[S.stage], T = S.T, n = S.stage; const si = at(d.snaps, T); S.names = { ...d.names }; if (si >= 0) for (const e of d.snaps[si].ents) S.names[e.id] = e.name;
-  for (const id in d.cams) { const a = d.camBy[id]; if (!a) continue; const k = Math.max(0, at(a, T)), c = a[k]; drawFeed(id, `data/s${n}/c/${c.i}.jpg`, c.b, `${id} ${CAMN[id]}<i>朝向 ${c.v.slice(3)}</i>`, COL.cam); if (a[k + 1]) img(`data/s${n}/c/${a[k + 1].i}.jpg`); }
-  if (d.dog.length) { const k = Math.max(0, at(d.dog, T)); drawFeed('dog', `data/s${n}/d/${k}.jpg`, d.dog[k].b, '机器狗第一视角', COL.dog); for (let j = 1; j < 4; j++) if (d.dog[k + j]) img(`data/s${n}/d/${k + j}.jpg`); }
+  for (const id in d.cams) { const a = d.camBy[id]; if (!a) continue; const k = Math.max(0, at(a, T)), c = a[k]; drawFeed(id, `data/s${n}/c/${c.i}.jpg`, c.b, `监控 ${id.slice(1)} · ${CAMN[id]}`, COL.cam); if (a[k + 1]) img(`data/s${n}/c/${a[k + 1].i}.jpg`); }
+  if (d.dog.length) { const k = Math.max(0, at(d.dog, T)); drawFeed('dog', `data/s${n}/d/${k}.jpg`, d.dog[k].b, '机器狗看到的画面', COL.dog); for (let j = 1; j < 4; j++) if (d.dog[k + j]) img(`data/s${n}/d/${k + j}.jpg`); }
   const fl = {}; for (const e of d.hot) if (e.t <= T && T - e.t < 5) fl[e.source === '狗' ? 'dog' : e.source.slice(0, 2)] = 1; for (const id in S.feeds) S.feeds[id].b.classList.toggle('flash', !!fl[id]);
 }
 // ---------- 右边:流水账、物品表 ----------
 function drawSide() {
   const d = S.D[S.stage], T = S.T, li = at(d.line, T), si = at(d.snaps, T), key = li + '|' + si + '|' + S.sel + '|' + S.pane; if (S.last.side === key) return; S.last.side = key;
   const ents = si >= 0 ? d.snaps[si].ents : [];
-  if (S.pane === 'log') { const L = $('#log'); L.innerHTML = ''; if (li < 0) L.append(el('div', 'ev dim', '<span class="mute">(还没有记录,点「播放」)</span>'));
-    for (let i = li; i >= 0 && i > li - 120; i--) { const e = d.line[i]; if (e.mark) { if (e.kind !== '现场') continue; L.append(el('div', 'ev scene', `<time>${mmss(e.t)}</time><span class="k">现场</span><span>${esc(e.text)}</span>`)); continue; }
-      const r = el('div', 'ev ' + (HOT.has(e.kind) && !e.merged ? 'hot' : 'dim'), `<time>${mmss(e.t)}</time><span class="k">${esc(e.kind)}</span><span>${esc(e.text)}${e.merged ? '(随后确认:是从别处挪过来的)' : ''}<span class="chip ${e.source === '狗' ? 'd' : 'c'}">${esc(e.source)}</span></span>`); r.onclick = () => select(e.id); L.append(r); } }
-  else { const B = $('#tab'); B.innerHTML = ''; if (!ents.length) B.append(el('div', 'ev dim', '<span class="mute">(记忆还是空的)</span>'));
+  const who = s => s === '狗' ? '机器狗' : '监控 ' + s[1];
+  if (S.pane === 'log') { const L = $('#log'); L.innerHTML = ''; if (li < 0) L.append(el('div', 'ev none dim', '<time></time><span>还没有记录,点「播放」开始</span>'));
+    for (let i = li; i >= 0 && i > li - 120; i--) { const e = d.line[i]; if (e.mark) { if (e.kind !== '现场') continue; L.append(el('div', 'ev scene', `<time>${mmss(e.t)}</time><span>现场:${esc(e.text)}</span>`)); continue; }
+      const hot = HOT.has(e.kind) && !e.merged, txt = esc(e.text.replace(/^C\d-\d /, '').replace(/^狗/, '机器狗').replace(/,可信度.*$/, ''));
+      const r = el('div', 'ev ' + (hot ? 'hot' : 'dim'), `<time>${mmss(e.t)}</time><span>${hot ? `<b>${txt}</b>` : txt}${e.merged ? '(随后确认是从别处挪过来的)' : ''}${e.source === '狗' || e.text.startsWith('C') ? '' : ` · ${who(e.source)}发现`}</span>`); r.onclick = () => select(e.id); L.append(r); } }
+  else { const B = $('#tab'); B.innerHTML = ''; if (!ents.length) B.append(el('div', 'ev none dim', '<time></time><span>它还什么都没记住</span>'));
     for (const e of [...ents].sort((a, b) => (a.state !== '在位') - (b.state !== '在位') || a.area.localeCompare(b.area, 'zh'))) { const r = el('div', 'row' + (e.state !== '在位' ? ' gone' : '') + (S.sel === e.id ? ' sel' : ''),
-      `<b>${esc(e.name)}</b><span class="st">${e.state !== '在位' ? `<span style="color:var(--warn)">${esc(e.state)}</span>` : `<span class="bar"><i style="width:${Math.round(e.conf * 100)}%"></i></span>${e.conf.toFixed(2)}`}</span><span class="w">${esc(e.area)} · ${esc(e.where)}${e.seen_by.map(s => `<span class="chip ${s === '狗' ? 'd' : 'c'}">${esc(s)}</span>`).join('')}</span>`); r.onclick = () => select(e.id); B.append(r); } }
+      `<b>${esc(e.name)}</b><span class="st">${e.state !== '在位' ? esc(e.state) : ''}</span><span class="w">${esc(e.area)} · ${esc(e.where)} · ${[...new Set(e.seen_by.map(who))].join('、')}看到</span>`); r.onclick = () => select(e.id); B.append(r); } }
   const D = $('#detail'), e = ents.find(e => e.id === S.sel); D.classList.toggle('hide', !e);
-  if (e) D.innerHTML = (d.thumbs.includes(e.id) ? `<img src="data/s${S.stage}/th/${e.id}.jpg" alt="">` : '') + `<div><b>${esc(e.name)}</b>${e.also.length ? `<span class="mute"> 也被叫作:${esc(e.also.join('、'))}</span>` : ''}<br>${esc(e.area)} · ${esc(e.where)}<br><span class="mute">坐标 (${e.xyz[0].toFixed(1)}, ${e.xyz[1].toFixed(1)}) 米 · 约 ${e.size[0].toFixed(1)} 米宽 ${e.size[1].toFixed(1)} 米高</span><br>状态:${esc(e.state)} · 可信度 ${e.conf.toFixed(2)} · 看到它的:${esc(e.seen_by.join('、'))}</div>`;
+  if (e) D.innerHTML = (d.thumbs.includes(e.id) ? `<img src="data/s${S.stage}/th/${e.id}.jpg" width="84" height="84" alt="">` : '') + `<div><b>${esc(e.name)}</b>${e.also.length ? `<span class="mute"> 也叫 ${esc(e.also.join('、'))}</span>` : ''}<br>${esc(e.area)} · ${esc(e.where)}<br>${e.state === '在位' ? '还在原处' : `<span style="color:var(--warn)">${esc(e.state)}</span>`} · ${[...new Set(e.seen_by.map(who))].join('、')}看到${e.conf < 0.7 ? ' · 它不太确定' : ''}</div>`;
+}
+// 录制时写的说明偏技术,这里换成给观众看的说法
+function plain(t) {
+  if (t.startsWith('四台监控相机接入')) return '四台监控相机开机,把现场看一遍,记下每样东西和它的位置。';
+  if (t.startsWith('只有机器狗')) return '机器狗沿巡检路线走一圈,不用停,边走边记。';
+  if (t.startsWith('机器狗往回走')) return '机器狗往回走,顺路核对记住的东西还在不在。';
+  if (t.startsWith('相机和机器狗接进同一份记忆')) return '监控相机先把现场看一遍,机器狗在门口待命。';
+  let m = t.match(/机器狗到了\[核实\]点:「(.+?)」走近看是「(.+?)」/); if (m) return m[1] === m[2] ? `机器狗走近确认:是「${m[2]}」。` : `机器狗走近一看:「${m[1]}」其实是「${m[2]}」。`;
+  if (t.startsWith('机器狗到了[盲区]点')) return '机器狗看过了一处相机看不到的角落。';
+  m = t.match(/相机盘点完:记住 (\d+) \/ (\d+) 件。智能体给机器狗派了 \d+ 个活:(\d+) 片相机盲区去看一眼,(\d+) 样/); if (m) return `相机记住了 ${m[2]} 件里的 ${m[1]} 件。它给机器狗派活:去看 ${m[3]} 处相机看不到的角落,走近确认 ${m[4]} 样没看清的东西。`;
+  return t.replace(/,平均位置差.*$/, '。').replace(/,用了 \d+ 秒/, '').replace(/盲区/g, '看不到的角落').replace(/智能体/g, '它');
 }
 function select(id) { S.sel = S.sel === id ? null : id; S.last.side = ''; render(true); }
 function drawCap() {
-  const d = S.D[S.stage], T = S.T; let k = at(d.marks, T); const sc = d.scenes.filter(x => x.t <= T).at(-1); if (k >= 0 && sc && d.marks[k].kind !== '说明' && d.marks[k].kind !== '现场' && d.marks.slice(d.marks.indexOf(sc) + 1, k + 1).every(x => x.kind === '任务')) k = d.marks.indexOf(sc); const m = k >= 0 ? d.marks[k] : { kind: '阶段', text: TITLE[S.stage][1] }; let txt = esc(m.text);
-  if (m.kind === '现场') { const r = (m.found || []).filter(e => e.t <= T); txt += r.length ? r.map(e => `<br><span style="color:var(--warn)">⚑ ${Math.max(0, e.t - m.t).toFixed(0)} 秒后,智能体记录:${esc(e.text)}</span>`).join('') : `<br><span class="mute">智能体还没发现……</span>`; }
-  const key = m.kind + txt; if (S.last.cap !== key) { S.last.cap = key; $('#cap').className = m.kind === '现场' ? 'scene' : ''; $('#capk').textContent = m.kind === '现场' ? '现场发生' : m.kind; $('#capt').innerHTML = txt; }
-  $('#clock').textContent = `${mmss(T)} / ${mmss(d.t_end)}`; const p = 100 * T / d.t_end; $('#tl .fill').style.width = p + '%'; $('#tl .knob').style.left = p + '%'; $('#askt').textContent = `当前时刻 ${mmss(T)}`;
+  const d = S.D[S.stage], T = S.T; let k = at(d.marks, T); const sc = d.scenes.filter(x => x.t <= T).at(-1); if (k >= 0 && sc && d.marks[k].kind !== '说明' && d.marks[k].kind !== '现场' && d.marks.slice(d.marks.indexOf(sc) + 1, k + 1).every(x => x.kind === '任务')) k = d.marks.indexOf(sc); const m = k >= 0 ? d.marks[k] : { kind: '阶段', text: TITLE[S.stage][1] }; let txt = esc(m.kind === '现场' ? m.text : plain(m.text));
+  if (m.kind === '现场') { const r = (m.found || []).filter(e => e.t <= T); txt = '现场:' + txt + (r.length ? r.map(e => `<br><span class="found">${Math.max(0, e.t - m.t).toFixed(0)} 秒后它记下:${esc(e.text)}</span>`).join('') : `<br><span class="mute">它还没发现</span>`); }
+  if (S.last.cap !== txt) { S.last.cap = txt; $('#cap').innerHTML = txt; }
+  $('#clock').textContent = `${mmss(T)} / ${mmss(d.t_end)}`; const p = 100 * T / d.t_end; $('#tl .fill').style.width = p + '%'; $('#tl .knob').style.left = p + '%';
 }
 function render(force) { if (!S.stage || !S.D[S.stage]) return; if (force) for (const id in S.feeds) S.feeds[id].key = ''; drawFeeds(); drawMap(); drawSide(); drawCap(); }
 let tPrev = 0;
 function tick(now) { S.raf = requestAnimationFrame(tick); const dt = Math.min(.25, (now - tPrev) / 1000); tPrev = now; const d = S.D[S.stage]; if (!d) return;
   if (S.play) { S.T += dt * S.speed; if (S.T >= d.t_end) { S.T = d.t_end; setPlay(false); } }
   if (S.play || now - (S.last.draw || 0) > 400) { S.last.draw = now; render(); } }
-function setPlay(v) { S.play = v; $('#play').textContent = v ? '⏸ 暂停' : (S.D[S.stage] && S.T >= S.D[S.stage].t_end ? '↺ 重播' : '▶ 播放'); }
+function setPlay(v) { S.play = v; $('#play').textContent = v ? '暂停' : (S.D[S.stage] && S.T >= S.D[S.stage].t_end ? '从头播放' : '播放'); }
 async function go(n) {
-  S.stage = n; setPlay(false); document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', +b.dataset.s === n)); $('#intro').classList.toggle('hide', n !== 0); $('#stage').classList.toggle('hide', n === 0); window.scrollTo(0, 0);
+  S.stage = n; setPlay(false); document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', +b.dataset.s === n)); $('#intro').classList.toggle('hide', n !== 0); $('#stage').classList.toggle('hide', n === 0); document.querySelector('footer').classList.toggle('hide', n === 0 ? false : false); window.scrollTo(0, 0);
   if (!n) return drawIntro(); const d = await getData(n); if (S.stage !== n) return; S.T = 0; S.sel = null; S.last = {}; setupFeeds();
-  const M = $('#mks'); M.innerHTML = ''; for (const m of d.marks) { const e = el('div', 'mk' + (m.kind === '现场' ? ' scene' : '')); e.style.left = 100 * m.t / d.t_end + '%'; e.title = m.text; M.append(e); } for (const e of d.hot) { const k = el('div', 'mk hot'); k.style.left = 100 * e.t / d.t_end + '%'; k.title = e.text; M.append(k); }
+  const M = $('#mks'); M.innerHTML = ''; for (const m of d.marks) { if (m.kind !== '现场') continue; const e = el('div', 'mk'); e.style.left = 100 * m.t / d.t_end + '%'; e.title = m.text; M.append(e); } for (const e of d.hot) { const k = el('div', 'mk hot'); k.style.left = 100 * e.t / d.t_end + '%'; k.title = e.text; M.append(k); }
   const C = $('#chips'); C.innerHTML = ''; for (const q of [...new Set(d.qa.map(x => x.q))]) { const b = el('button', '', esc(q)); b.onclick = () => ask(q); C.append(b); } $('#qa').innerHTML = S.asked[n] || '';
   render(true); setPlay(true);
 }
 async function ask(q) {
-  q = (q || $('#q').value).trim(); if (!q || !S.stage) return; $('#q').value = ''; const n = S.stage, T = S.T, box = $('#qa'), a = el('div', 'a', '<span class="mute">正在想……</span>'); box.prepend(a); box.prepend(el('div', 'q', `问(${mmss(T)}):${esc(q)}`));
+  q = (q || $('#q').value).trim(); if (!q || !S.stage) return; $('#q').value = ''; const n = S.stage, T = S.T, box = $('#qa'), a = el('div', 'a', '<span class="mute">正在回答</span>'); box.prepend(a); box.prepend(el('div', 'q', esc(q)));
   try { const r = await fetch('api/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ stage: n, t: T, q }) }), j = await r.json().catch(() => ({})); if (!r.ok || !j.a) throw new Error(j.err || r.status); a.textContent = j.a; }
-  catch (e) { const rec = S.D[n].qa.find(x => x.q === q); a.innerHTML = rec ? `${esc(rec.a)}<small>(大模型现在连不上,这是录制时在 ${mmss(rec.t)} 的回答)</small>` : `<span class="mute">大模型现在连不上,稍后再试。</span>`; }
+  catch (e) { const rec = S.D[n].qa.find(x => x.q === q); a.innerHTML = rec ? `${esc(rec.a)}<small>现在连不上它,这是录制时的回答</small>` : `<span class="mute">现在连不上它,请稍后再问</span>`; }
   S.asked[n] = box.innerHTML;
 }
 // ---------- 简介页 ----------
 async function drawIntro() {
-  const P = $('#pick'); const ds = await Promise.all([1, 2, 3].map(n => getData(n).catch(() => null)));
-  P.innerHTML = ''; ds.forEach((d, i) => { const n = i + 1, r = d && d.res.length ? (n === 3 ? d.res.find(x => x.tag.includes('机器狗')) || d.res[0] : d.res[0]) : null; const b = el('button', '', `<b>${TITLE[n][0]}</b><span>${TITLE[n][1]}</span>` + (r ? `<em>盘点:${r.n} 件记住 ${r.hit} 件 · 平均位置差 ${Math.round(r.err * 100)} 厘米</em>` : '<em class="mute">(记录还没生成)</em>')); b.onclick = () => go(n); P.append(b); });
+  const ds = await Promise.all([1, 2, 3].map(n => getData(n).catch(() => null)));
+  ds.forEach((d, i) => { const n = i + 1, r = d && d.res.length ? (n === 3 ? d.res.find(x => x.tag.includes('机器狗')) || d.res[0] : d.res[0]) : null; document.querySelector(`#pick button[data-s="${n}"] em`).textContent = r ? `15 件记住 ${r.hit} 件` : '记录还没生成'; });
   const d = ds.find(x => x && x.cam.length) || ds.find(Boolean); if (d && S.map) { const g = mapBase($('#imap'), d, { blind: true }); for (const id in d.cams) for (const l of d.cams[id].look) drawCam(g, id, d.cams[id], l, false); }
-  const rows = [['<th>阶段</th><th>记住 / 实有</th><th>位置差</th><th>发现变化</th>']];
-  ds.forEach((d, i) => { if (!d) return; const n = i + 1; for (const r of d.res) { if (r.tag.includes('变化')) continue; const ch = d.scenes.map(m => m.found.length ? m.found.map(e => `${e.kind} ${Math.max(0, e.t - m.t).toFixed(0)} 秒`).join('、') : '没发现');
-    rows.push([`<td>${'①②③'[i]} ${esc(r.tag.replace(/\(.*/, ''))}</td><td class="num">${r.hit} / ${r.n}</td><td class="num">${Math.round(r.err * 100)} 厘米</td><td>${(n === 3 && !r.tag.includes('机器狗')) ? '—' : ch.join(';') || '—'}</td>`]); } });
-  $('#sum').innerHTML = rows.map(r => `<tr>${r}</tr>`).join('');
 }
+$('#pick').onclick = e => { const b = e.target.closest('button'); if (b) go(+b.dataset.s); };
 // ---------- 交互 ----------
 $('#nav').onclick = e => { const b = e.target.closest('button'); if (b) go(+b.dataset.s); };
 $('#play').onclick = () => { const d = S.D[S.stage]; if (d && S.T >= d.t_end) S.T = 0; setPlay(!S.play); };
 $('#spd').onchange = e => S.speed = +e.target.value;
-$('#next').onclick = () => { const d = S.D[S.stage], m = d.marks.find(m => m.t > S.T + .5); S.T = m ? m.t : d.t_end; render(true); };
+$('#next').onclick = () => { const d = S.D[S.stage], m = d.marks.find(m => m.kind === '现场' && m.t > S.T + .5); S.T = m ? m.t : d.t_end; render(true); };
 $('#truth').onchange = () => drawMap();
 $('#send').onclick = () => ask(); $('#q').onkeydown = e => { if (e.key === 'Enter') ask(); };
 document.querySelectorAll('#side .tabs button').forEach(b => b.onclick = () => { S.pane = b.dataset.p; document.querySelectorAll('#side .tabs button').forEach(x => x.classList.toggle('on', x === b)); $('#log').classList.toggle('hide', S.pane !== 'log'); $('#tab').classList.toggle('hide', S.pane !== 'tab'); S.last.side = ''; drawSide(); });
